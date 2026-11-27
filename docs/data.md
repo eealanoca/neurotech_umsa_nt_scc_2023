@@ -1,6 +1,8 @@
 # EEG data and replication
 
-Download [MILimbEEG v2](https://doi.org/10.17632/x8psbz3f6x.2) from Mendeley Data and save it as `data/external/MILimbEEG-v2.zip`. Compare the file with `data/manifests/MILimbEEG-v2-archive.sha256`. Use `extract_milimb` after `startup_neuroprosthesis` or extract beneath `data/raw`. Allow space for the 473 MB archive and about 1.12 GB of extraction.
+Run `./experiments/fetch-milimb.sh` from the repository root to download [MILimbEEG v2](https://doi.org/10.17632/x8psbz3f6x.2) to `data/external/MILimbEEG-v2.zip` and verify its registered SHA-256 checksum. The download scripts use `curl`, `sha256sum` and standard Linux shell utilities. If downloading manually, use the same archive path and run `sha256sum -c data/manifests/MILimbEEG-v2-archive.sha256` from the repository root.
+
+In MATLAB, run `startup_neuroprosthesis()` and then `extract_milimb()` once. This creates `data/raw/MILimbEEG-v2`, matching the relative paths in the tracked trial manifest. Allow space for the 473 MB archive and about 1.12 GB of extraction.
 
 The original CSVs contain a blank or NaN corner cell, numeric EEG slots 0–15, a consecutive sample-index column and 16 voltage columns in microvolts. The decoder uses the order in `project_config.m`. Extra suffixes of rest files identify a preceding task and its repetition. The metadata CSV is hashed separately and excluded from model fitting. Cross-subject signal copies are flagged by matching SHA-256 hashes or verified full-trial correlation of the aligned signals. Both records are excluded to keep copies out of training and test. The manifest preserves the trial path, identifiers and hash. Under `results`, the audit aggregates inclusion and exclusion reasons. Band and deep pipelines select the same hand-closure and rest labels while retaining MI and ME in separate strata.
 

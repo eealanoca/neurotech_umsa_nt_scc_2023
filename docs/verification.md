@@ -1,6 +1,6 @@
 # Verification and limitations
 
-The reproduction used MATLAB R2025b on x86-64 Linux. Product and feature probes are recorded in `results/matlab_environment.txt` and `results/matlab_features.csv`. The code was executed on CPU because the discovery probe reported zero available GPUs. The requested R2026b was unavailable locally. BrainFlow was absent from the MATLAB installation.
+The reproduction used MATLAB R2025b on x86-64 Linux. Product and feature probes are recorded in `results/matlab_environment.txt` and `results/matlab_features.csv`. The reported runs used CPU execution. BrainFlow was absent from the MATLAB installation.
 
 | Evidence | Result |
 | --- | --- |
@@ -17,7 +17,7 @@ The study cannot establish the number of independent commands a human can reliab
 
 ## Reproduce the generated C++ check
 
-Run `export_supervisor_coder` in MATLAB. Set `MATLAB_ROOT` to the value printed by `matlabroot` and run from the project directory:
+Run `export_supervisor_coder()` in MATLAB. Set `MATLAB_ROOT` to the path returned by `matlabroot` and run the following commands from the repository root.
 
 ```sh
 c++ -std=c++17 -O2 -I .work/coder_supervisor -I "$MATLAB_ROOT/extern/include" \
@@ -26,6 +26,17 @@ c++ -std=c++17 -O2 -I .work/coder_supervisor -I "$MATLAB_ROOT/extern/include" \
 .work/coder_supervisor/coder-fixture deployment/raspberry_pi/fixture-input.csv \
     deployment/raspberry_pi/fixture-supervisor-output.csv
 ```
+
+## Regenerate process measurement summaries
+
+Build the x86-64 binary and, for the emulated measurements, build the ARM64 binary using the [deployment guide](../deployment/raspberry_pi/README.md). Run the following from the repository root with GNU `time` installed and the QEMU path set to the local executable.
+
+```sh
+./deployment/raspberry_pi/benchmark.sh 20 /absolute/path/to/qemu-aarch64-static \
+    > results/deployment_process_runs.csv
+```
+
+Run `summarize_runtime_bench()` in MATLAB to regenerate the process summary. Timing and peak memory depend on the development host and emulator. The supplied CSVs preserve the measurements reported in the papers.
 
 ## Extended verification
 

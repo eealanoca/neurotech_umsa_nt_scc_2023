@@ -7,6 +7,9 @@ if [ "$#" -eq 1 ]; then
     "$1" build/neuroprosthesis-bench-arm64 --synthetic bandpower-model.csv \
         > build/fixture-lda-actual.csv
 else
+    if [ ! -x build/neuroprosthesis-bench ]; then
+        ./install.sh
+    fi
     ./run.sh > build/fixture-supervisor-actual.csv
     build/neuroprosthesis-bench --synthetic bandpower-model.csv > build/fixture-lda-actual.csv
 fi
