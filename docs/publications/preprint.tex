@@ -1,0 +1,22 @@
+\documentclass[preprint,11pt,number]{elsarticle}
+\input{setup}
+\usepackage[a4paper,left=29mm,right=29mm,top=25mm,bottom=26mm]{geometry}
+\begin{document}
+\begin{frontmatter}
+\input{frontmatter}
+\end{frontmatter}
+\noindent\textit{Preprint for technical review.}
+\input{study}
+\appendix
+\section{Reproduction and data access}
+The data archive is MILimbEEG version 2, DOI \href{https://doi.org/10.17632/x8psbz3f6x.2}{10.17632/x8psbz3f6x.2}. The archive and trial manifests record SHA-256 fingerprints. The source mechanical archive is pinned by Git revision. The repository records the MATLAB version, settings, subject partitions, aggregate confusion counts, URDF joint and driver parameters, simulator traces and policy rollouts. Local paths for acquired files are described in the repository's data documentation.
+\begin{enumerate}
+\item In MATLAB, start with \texttt{startup\_neuroprosthesis}. Follow with \texttt{check\_environment} and \texttt{run\_simulation}.
+\item Unpack the archive with \texttt{extract\_milimb}.\newline
+Audit with \texttt{run\_eeg('audit')}. Then run \texttt{run\_eeg('all')}.
+\item Run \texttt{train\_position\_policy('TD3',48)} for the reduced servo environment. Substitute \texttt{'SAC'} to reproduce the second policy. Run \texttt{run\_posterior\_replay} to drive the Simulink bench with held-out EEG probabilities.
+\item Run \texttt{export\_bench\_decoder}. Execute the native fixture check to compare scores and supervisor outputs against MATLAB. The fixture covers one synthetic EEG record and a short fault sequence.
+\end{enumerate}
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}

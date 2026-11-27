@@ -1,0 +1,4 @@
+• A 16-channel motor imagery benchmark separates subjects before fitting.
+• A compact URDF represents 16 joints with 11 independent model coordinates.
+• Simulink tests track requests and recovery under stale inputs and emergency stops.
+• TD3 is compared with a reference-only controller on held-out simulations.

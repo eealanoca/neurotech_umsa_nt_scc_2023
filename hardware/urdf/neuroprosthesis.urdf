@@ -1,0 +1,186 @@
+<?xml version="1.0"?>
+<!-- Surrogate geometry, inertias, limits and coupling are engineering estimates. -->
+<robot name="neuroprosthesis_surrogate">
+  <link name="base"/>
+  <link name="shoulder_lift">
+    <inertial><origin xyz="0.02 0 0"/><mass value="0.16"/><inertia ixx="0.000123" ixy="0" ixz="0" iyy="6.93333333e-05" iyz="0" izz="9.63333333e-05"/></inertial>
+    <visual><origin xyz="0.02 0 0"/><geometry><box size="0.04 0.075 0.06"/></geometry><material name="arm"><color rgba="0.22 0.40 0.57 1"/></material></visual>
+    <collision><origin xyz="0.02 0 0"/><geometry><box size="0.04 0.075 0.06"/></geometry></collision>
+  </link>
+  <joint name="shoulder_shrug" type="prismatic">
+    <parent link="base"/><child link="shoulder_lift"/>
+    <origin xyz="0 0 0.16"/><axis xyz="0 0 1"/>
+    <limit lower="-0.025" upper="0.025" velocity="0.05" effort="25"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="shoulder_yaw_link">
+    <inertial><origin xyz="0.02 0 0"/><mass value="0.16"/><inertia ixx="0.000107146667" ixy="0" ixz="0" iyy="6.31466667e-05" iyz="0" izz="8.66666667e-05"/></inertial>
+    <visual><origin xyz="0.02 0 0"/><geometry><box size="0.04 0.07 0.056"/></geometry><material name="arm"><color rgba="0.22 0.40 0.57 1"/></material></visual>
+    <collision><origin xyz="0.02 0 0"/><geometry><box size="0.04 0.07 0.056"/></geometry></collision>
+  </link>
+  <joint name="shoulder_yaw" type="revolute">
+    <parent link="shoulder_lift"/><child link="shoulder_yaw_link"/>
+    <origin xyz="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-1.4" upper="1.4" velocity="1.2" effort="15"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="shoulder_roll_link">
+    <inertial><origin xyz="0.02 0 0"/><mass value="0.14"/><inertia ixx="8.08383333e-05" ixy="0" ixz="0" iyy="5.02133333e-05" iyz="0" izz="6.79583333e-05"/></inertial>
+    <visual><origin xyz="0.02 0 0"/><geometry><box size="0.04 0.065 0.052"/></geometry><material name="arm"><color rgba="0.22 0.40 0.57 1"/></material></visual>
+    <collision><origin xyz="0.02 0 0"/><geometry><box size="0.04 0.065 0.052"/></geometry></collision>
+  </link>
+  <joint name="shoulder_roll" type="revolute">
+    <parent link="shoulder_yaw_link"/><child link="shoulder_roll_link"/>
+    <origin xyz="0 0 0"/><axis xyz="1 0 0"/>
+    <limit lower="-1.2" upper="1.2" velocity="1.2" effort="15"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="upper_arm">
+    <inertial><origin xyz="0.14 0 0"/><mass value="0.62"/><inertia ixx="0.000357998333" ixy="0" ixz="0" iyy="0.00419037333" iyz="0" izz="0.00426895833"/></inertial>
+    <visual><origin xyz="0.14 0 0"/><geometry><box size="0.28 0.065 0.052"/></geometry><material name="arm"><color rgba="0.22 0.40 0.57 1"/></material></visual>
+    <collision><origin xyz="0.14 0 0"/><geometry><box size="0.28 0.065 0.052"/></geometry></collision>
+  </link>
+  <joint name="shoulder_pitch" type="revolute">
+    <parent link="shoulder_roll_link"/><child link="upper_arm"/>
+    <origin xyz="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-1.45" upper="1.45" velocity="1.2" effort="15"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="forearm">
+    <inertial><origin xyz="0.12 0 0"/><mass value="0.45"/><inertia ixx="0.0001860375" ixy="0" ixz="0" iyy="0.0022326" iyz="0" izz="0.0022734375"/></inertial>
+    <visual><origin xyz="0.12 0 0"/><geometry><box size="0.24 0.055 0.044"/></geometry><material name="arm"><color rgba="0.22 0.40 0.57 1"/></material></visual>
+    <collision><origin xyz="0.12 0 0"/><geometry><box size="0.24 0.055 0.044"/></geometry></collision>
+  </link>
+  <joint name="elbow_pitch" type="revolute">
+    <parent link="upper_arm"/><child link="forearm"/>
+    <origin xyz="0.28 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-1.7" upper="0.05" velocity="1.4" effort="10"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="wrist_roll_link">
+    <inertial><origin xyz="0.0225 0 0"/><mass value="0.09"/><inertia ixx="2.49075e-05" ixy="0" ixz="0" iyy="2.49075e-05" iyz="0" izz="3.0375e-05"/></inertial>
+    <visual><origin xyz="0.0225 0 0"/><geometry><box size="0.045 0.045 0.036"/></geometry><material name="arm"><color rgba="0.22 0.40 0.57 1"/></material></visual>
+    <collision><origin xyz="0.0225 0 0"/><geometry><box size="0.045 0.045 0.036"/></geometry></collision>
+  </link>
+  <joint name="wrist_roll" type="revolute">
+    <parent link="forearm"/><child link="wrist_roll_link"/>
+    <origin xyz="0.24 0 0"/><axis xyz="1 0 0"/>
+    <limit lower="-1.4" upper="1.4" velocity="1.4" effort="5"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="palm">
+    <inertial><origin xyz="0.0475 0 0"/><mass value="0.18"/><inertia ixx="0.000138375" ixy="0" ixz="0" iyy="0.000189375" iyz="0" izz="0.00021975"/></inertial>
+    <visual><origin xyz="0.0475 0 0"/><geometry><box size="0.095 0.075 0.06"/></geometry><material name="arm"><color rgba="0.22 0.40 0.57 1"/></material></visual>
+    <collision><origin xyz="0.0475 0 0"/><geometry><box size="0.095 0.075 0.06"/></geometry></collision>
+  </link>
+  <joint name="wrist_pitch" type="revolute">
+    <parent link="wrist_roll_link"/><child link="palm"/>
+    <origin xyz="0.045 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.85" upper="0.85" velocity="1.4" effort="5"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="thumb_base">
+    <inertial><origin xyz="0.014 0 0"/><mass value="0.018"/><inertia ixx="9.84e-07" ixy="0" ixz="0" iyy="1.56e-06" iyz="0" izz="1.776e-06"/></inertial>
+    <visual><origin xyz="0.014 0 0"/><geometry><box size="0.028 0.02 0.016"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.014 0 0"/><geometry><box size="0.028 0.02 0.016"/></geometry></collision>
+  </link>
+  <joint name="thumb_opposition" type="revolute">
+    <parent link="palm"/><child link="thumb_base"/>
+    <origin xyz="0.025 -0.047 0"/><axis xyz="0 0 1"/>
+    <limit lower="-0.3" upper="0.7" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="thumb_proximal">
+    <inertial><origin xyz="0.0165 0 0"/><mass value="0.014"/><inertia ixx="6.1992e-07" ixy="0" ixz="0" iyy="1.51242e-06" iyz="0" izz="1.6485e-06"/></inertial>
+    <visual><origin xyz="0.0165 0 0"/><geometry><box size="0.033 0.018 0.0144"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.0165 0 0"/><geometry><box size="0.033 0.018 0.0144"/></geometry></collision>
+  </link>
+  <joint name="thumb_flex" type="revolute">
+    <parent link="thumb_base"/><child link="thumb_proximal"/>
+    <origin xyz="0.028 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.15" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="thumb_tip">
+    <inertial><origin xyz="0.0115 0 0"/><mass value="0.009"/><inertia ixx="3.1488e-07" ixy="0" ixz="0" iyy="5.1963e-07" iyz="0" izz="5.8875e-07"/></inertial>
+    <visual><origin xyz="0.0115 0 0"/><geometry><box size="0.023 0.016 0.0128"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.0115 0 0"/><geometry><box size="0.023 0.016 0.0128"/></geometry></collision>
+  </link>
+  <joint name="thumb_distal" type="revolute">
+    <parent link="thumb_proximal"/><child link="thumb_tip"/>
+    <origin xyz="0.033 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.75" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+    <mimic joint="thumb_flex" multiplier="0.65" offset="0"/>
+  </joint>
+  <link name="index_proximal">
+    <inertial><origin xyz="0.021 0 0"/><mass value="0.014"/><inertia ixx="4.305e-07" ixy="0" ixz="0" iyy="2.226e-06" iyz="0" izz="2.3205e-06"/></inertial>
+    <visual><origin xyz="0.021 0 0"/><geometry><box size="0.042 0.015 0.012"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.021 0 0"/><geometry><box size="0.042 0.015 0.012"/></geometry></collision>
+  </link>
+  <joint name="index_flex" type="revolute">
+    <parent link="palm"/><child link="index_proximal"/>
+    <origin xyz="0.09 -0.024 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.35" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="index_tip">
+    <inertial><origin xyz="0.0175 0 0"/><mass value="0.011"/><inertia ixx="2.94653333e-07" ixy="0" ixz="0" iyy="1.23790333e-06" iyz="0" izz="1.30258333e-06"/></inertial>
+    <visual><origin xyz="0.0175 0 0"/><geometry><box size="0.035 0.014 0.0112"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.0175 0 0"/><geometry><box size="0.035 0.014 0.0112"/></geometry></collision>
+  </link>
+  <joint name="index_distal" type="revolute">
+    <parent link="index_proximal"/><child link="index_tip"/>
+    <origin xyz="0.042 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="1" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+    <mimic joint="index_flex" multiplier="0.7" offset="0"/>
+  </joint>
+  <link name="middle_proximal">
+    <inertial><origin xyz="0.0235 0 0"/><mass value="0.016"/><inertia ixx="4.92e-07" ixy="0" ixz="0" iyy="3.13733333e-06" iyz="0" izz="3.24533333e-06"/></inertial>
+    <visual><origin xyz="0.0235 0 0"/><geometry><box size="0.047 0.015 0.012"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.0235 0 0"/><geometry><box size="0.047 0.015 0.012"/></geometry></collision>
+  </link>
+  <joint name="middle_flex" type="revolute">
+    <parent link="palm"/><child link="middle_proximal"/>
+    <origin xyz="0.095 -0.006 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.35" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+  </joint>
+  <link name="middle_tip">
+    <inertial><origin xyz="0.019 0 0"/><mass value="0.011"/><inertia ixx="2.94653333e-07" ixy="0" ixz="0" iyy="1.43865333e-06" iyz="0" izz="1.50333333e-06"/></inertial>
+    <visual><origin xyz="0.019 0 0"/><geometry><box size="0.038 0.014 0.0112"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.019 0 0"/><geometry><box size="0.038 0.014 0.0112"/></geometry></collision>
+  </link>
+  <joint name="middle_distal" type="revolute">
+    <parent link="middle_proximal"/><child link="middle_tip"/>
+    <origin xyz="0.047 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="1" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+    <mimic joint="middle_flex" multiplier="0.7" offset="0"/>
+  </joint>
+  <link name="ring_tip">
+    <inertial><origin xyz="0.0365 0 0"/><mass value="0.021"/><inertia ixx="6.4575e-07" ixy="0" ixz="0" iyy="9.57775e-06" iyz="0" izz="9.7195e-06"/></inertial>
+    <visual><origin xyz="0.0365 0 0"/><geometry><box size="0.073 0.015 0.012"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.0365 0 0"/><geometry><box size="0.073 0.015 0.012"/></geometry></collision>
+  </link>
+  <joint name="ring_flex" type="revolute">
+    <parent link="palm"/><child link="ring_tip"/>
+    <origin xyz="0.093 0.013 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.2" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+    <mimic joint="middle_flex" multiplier="0.85" offset="0"/>
+  </joint>
+  <link name="little_tip">
+    <inertial><origin xyz="0.031 0 0"/><mass value="0.019"/><inertia ixx="5.08946667e-07" ixy="0" ixz="0" iyy="6.28494667e-06" iyz="0" izz="6.39666667e-06"/></inertial>
+    <visual><origin xyz="0.031 0 0"/><geometry><box size="0.062 0.014 0.0112"/></geometry><material name="hand"><color rgba="0.15 0.58 0.51 1"/></material></visual>
+    <collision><origin xyz="0.031 0 0"/><geometry><box size="0.062 0.014 0.0112"/></geometry></collision>
+  </link>
+  <joint name="little_flex" type="revolute">
+    <parent link="palm"/><child link="little_tip"/>
+    <origin xyz="0.087 0.03 0"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="1.1" velocity="1.8" effort="1"/>
+    <dynamics damping="0.02" friction="0.01"/>
+    <mimic joint="middle_flex" multiplier="0.75" offset="0"/>
+  </joint>
+</robot>

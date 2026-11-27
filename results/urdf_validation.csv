@@ -1,0 +1,2 @@
+RobotJoints,ActuationRank,JacobianError,IKTransformError,AccelerationResidual,MinimumProjectedMassEigenvalue,NeutralPalmDistanceM
+16,11,6.32787560797622e-11,2.34868487869451e-09,1.01369967523893e-12,2.55509980202659e-05,0.600427722090222

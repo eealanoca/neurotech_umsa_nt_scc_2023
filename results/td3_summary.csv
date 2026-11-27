@@ -1,0 +1,3 @@
+Policy,GroupCount,mean_Return,mean_TerminalRMSE,mean_Success,mean_ObstacleTicks
+TD3,24,-1.69428471324328,0.0393880740772052,1,0
+setpoint,24,-1.55289133483476,0.0160425758827726,1,0

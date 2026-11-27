@@ -1,0 +1,28 @@
+# Verification and limitations
+
+The reproduction used MATLAB R2025b on x86-64 Linux. Product and feature probes are recorded in `results/matlab_environment.txt` and `results/matlab_features.csv`. The code was executed on CPU because the discovery probe reported zero available GPUs. The requested R2026b was unavailable locally. BrainFlow was absent from the MATLAB installation.
+
+| Evidence | Result |
+| --- | --- |
+| Data acquisition and audit | Official v2 archive verified with SHA-256. 7,440 EEG trials from 60 numbered subjects and one annotation CSV. The audit flagged 186 exact or confirmed near-duplicate pairs between subjects. 6,357 eligible trials remained across MI and ME. |
+| Offline EEG | Classical and deep results, split records and confusion counts are in `results`. The fixed 0.70 confidence gate abstained on all 435 held-out EEG trials. The threshold sweep and MATLAB–Simulink decision parity are recorded in the posterior results. Full replay probabilities are local working data. |
+| Robot description | URDF imported with 16 joint variables and an explicit rank-11 driver map. Jacobian, inverse kinematics and inverse/forward dynamics consistency were checked numerically. |
+| Simscape Multibody | A primitive model imported from the surrogate URDF ran for 0.2 s. Joint coupling for kinematic checks was applied explicitly in Robotics System Toolbox. |
+| Simulink tracking | 192 synthetic rollouts across six assigned dimensions and four strategies. No accepted request changed in a blocked interval. |
+| Policy experiment | Compact TD3 and SAC policies were trained on the separate simulated servo. On 24 paired evaluation seeds, the reference-only controller had lower terminal error than either policy. MATLAB's exported TD3 evaluation function was called on host. |
+| Native bench | C++ supervisor and band-power LDA produced MATLAB-equivalent outputs on supplied fixtures on x86-64 and in ARM64 QEMU. The tarball packages a static ARM64 binary. MATLAB Coder generated an independent C++ supervisor build whose host fixture matched all 23 MATLAB rows. |
+| Physical work | Live EEG acquisition, CAD mates/inertial validation, calibrated contact dynamics, final actuator and interlock integration, and Raspberry Pi timing, power, thermal and processor-in-the-loop tests require hardware. |
+
+The study cannot establish the number of independent commands a human can reliably supply. The servo tracks assigned simulation targets. The nominal mechanical model has unresolved manufacturing and actuator parameters. A battery-powered acquisition bench, independent electrical and mechanical limits, and prospective ethics approval would be required before new human trials.
+
+## Reproduce the generated C++ check
+
+Run `export_supervisor_coder` in MATLAB. Set `MATLAB_ROOT` to the value printed by `matlabroot` and run from the project directory:
+
+```sh
+c++ -std=c++17 -O2 -I .work/coder_supervisor -I "$MATLAB_ROOT/extern/include" \
+    tests/coder_fixture.cpp .work/coder_supervisor/supervisor_step.cpp \
+    .work/coder_supervisor/all.cpp -o .work/coder_supervisor/coder-fixture
+.work/coder_supervisor/coder-fixture deployment/raspberry_pi/fixture-input.csv \
+    deployment/raspberry_pi/fixture-supervisor-output.csv
+```

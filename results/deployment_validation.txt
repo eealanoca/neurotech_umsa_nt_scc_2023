@@ -1,0 +1,8 @@
+Offline fixture verification
+Host x86-64
+Supervisor and LDA MATLAB fixture parity passed.
+QEMU user-mode ARM64 (Zig 0.14.1 static musl build)
+Supervisor and LDA MATLAB fixture parity passed.
+deployment/raspberry_pi/build/neuroprosthesis-bench-arm64: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+285915 deployment/raspberry_pi/dist/NeuroProsthesis-RaspberryPi-ARM64.tar.gz
+7856a012ec202a4ffd5e26e705443b0807f4187770d843461aa74286f665be60  deployment/raspberry_pi/dist/NeuroProsthesis-RaspberryPi-ARM64.tar.gz

@@ -1,0 +1,10 @@
+\title{Electroencephalographic motor imagery and shared control for an anthropomorphic upper limb}
+\author[umsa]{NeuroTech UMSA}
+\ead{neurotech.umsa@gmail.com}
+\address[umsa]{Neuroscience and Neurotechnology Student Club, Universidad Mayor de San Andr{\'e}s, La Paz, Bolivia}
+\begin{abstract}
+A non-invasive brain--computer interface for an anthropomorphic limb must distinguish the information available from EEG from the motion supplied by the robot controller. We reconstructed a student competition concept as a reproducible research bench with audited 16-channel motor-imagery recordings, a compact robot description and a discrete shared-control simulator. Classical spectral and spatial models were evaluated on MILimbEEG with subject-separated validation. A compact EEGNet and dilated temporal convolutional network were evaluated on a separate subject holdout. Their three-class balanced accuracies were \EEGNetBA{} and \TemporalBA{}, respectively. The surrogate robot exposes 16 joint variables and 11 independent model coordinates. In 192 simulated rollouts with assigned command dimensions from 1 to 11, the supervisor blocked every request change during the designated invalid-input conditions. At 11 coordinates, normalized tracking RMSE was \ControlSharedEleven{} with a planner reference and \ControlDirectEleven{} under the direct strategy. Both learned residual policies yielded higher held-out terminal errors than the reference-only controller. Held-out EEG replay produced no authorized motion at the prespecified confidence threshold. The results establish a simulation and evaluation workflow and leave independent EEG control dimensionality and physical feasibility as open experimental questions.
+\end{abstract}
+\begin{keyword}
+Motor imagery \sep Electroencephalography \sep Shared control \sep Upper-limb neuroprosthesis \sep URDF \sep Simulink
+\end{keyword}

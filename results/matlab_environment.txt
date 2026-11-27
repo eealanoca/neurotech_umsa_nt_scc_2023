@@ -1,0 +1,6 @@
+25.2.0.2998904 (R2025b)
+glnxa64
+Installed products: Control System Toolbox, Curve Fitting Toolbox, DSP System Toolbox, Database Toolbox, Deep Learning Toolbox, Fuzzy Logic Toolbox, Image Processing Toolbox, MATLAB, MATLAB Coder, MATLAB Compiler, MATLAB Report Generator, Mixed-Signal Blockset, Model Predictive Control Toolbox, Model-Based Calibration Toolbox, Motor Control Blockset, Navigation Toolbox, Optimization Toolbox, Parallel Computing Toolbox, Partial Differential Equation Toolbox, ROS Toolbox, Reinforcement Learning Toolbox, Robotics System Toolbox, Robust Control Toolbox, Sensor Fusion and Tracking Toolbox, Signal Processing Toolbox, Simscape, Simscape Electrical, Simscape Fluids, Simscape Multibody, Simulink, Simulink 3D Animation, Simulink Control Design, Simulink Design Optimization, Simulink Desktop Real-Time, Simulink PLC Coder, Simulink Real-Time, Stateflow, Statistics and Machine Learning Toolbox, Symbolic Math Toolbox, System Identification Toolbox, Wavelet Toolbox
+BrainFlow MATLAB binding detected: 0
+GPU count: 0
+Selected C++ compiler: none selected
