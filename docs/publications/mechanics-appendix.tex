@@ -1,0 +1,8 @@
+\section{Kinematic structure and mesh registration}
+The URDF connects one prismatic and six revolute arm joints to the palm, then nine revolute hand joints. The four independent hand coordinates are thumb opposition, thumb flexion, index flexion and middle flexion. Thumb, index and middle distal joints use mimic gains of 0.65, 0.70 and 0.70. The ring and little fingers follow middle flexion with gains of 0.85 and 0.75. Figure~\ref{fig:kinematicchain} shows the joint axes and mimic relationships. The Simscape prescribed-motion model expands the eleven driver coordinates into sixteen joint trajectories before applying them at the joint motion ports.
+
+\begin{figure}[!tbp]
+\centering\resizebox{.96\linewidth}{!}{\input{graphics/kinematics}}
+\caption{Nominal URDF arm chain and hand dependencies. Panel A gives the joint order from the fixed base. Panel B shows the independent hand drivers and their scaled dependents.}
+\label{fig:kinematicchain}
+\end{figure}

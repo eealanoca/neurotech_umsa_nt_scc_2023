@@ -1,0 +1,62 @@
+% Original PGF/TikZ tensor glyphs. Dimensions are printed beside each
+% representation because the projected dimensions are schematic.
+\newcommand{\npTensor}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \pgfmathsetmacro{\npHalfW}{#3/2}%
+    \pgfmathsetmacro{\npHalfH}{#4/2}%
+    \path[draw=#6!72!black,fill=#6!19]
+      (-\npHalfW,\npHalfH,0) -- (\npHalfW,\npHalfH,0) --
+      (\npHalfW,\npHalfH,#5) -- (-\npHalfW,\npHalfH,#5) -- cycle;
+    \path[draw=#6!72!black,fill=#6!30]
+      (\npHalfW,-\npHalfH,0) -- (\npHalfW,\npHalfH,0) --
+      (\npHalfW,\npHalfH,#5) -- (\npHalfW,-\npHalfH,#5) -- cycle;
+    \begin{scope}[canvas is xy plane at z=0]
+      \path[fill=#6!7] (-\npHalfW,-\npHalfH) rectangle (\npHalfW,\npHalfH);
+      \foreach \q in {-.25,0,.25}{
+        \draw[#6!27,line width=.22pt] ({\q*#3},-\npHalfH) -- ({\q*#3},\npHalfH);
+      }
+      \draw[#6!30,line width=.22pt] (-\npHalfW,0) -- (\npHalfW,0);
+      \draw[#6!72!black] (-\npHalfW,-\npHalfH) rectangle (\npHalfW,\npHalfH);
+    \end{scope}
+  \end{scope}%
+}
+\newcommand{\npEpoch}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[npblue!38] (-.77,-.43) -- (-.77,.48);
+    \foreach \row in {-1,0,1}{
+      \draw[npblue,line width=.46pt]
+        plot[domain=-.73:.78,samples=45]
+        (\x,{.25*\row+.063*sin((\x+.19*\row)*790)+.029*cos((\x-.23*\row)*1790)});
+    }
+    \draw[npblue!55, -{Latex[length=1.1mm]},line width=.37pt]
+      (-.77,-.44) -- (.78,-.44);
+    \node[anchor=north east,text=npblue!80!black,font=\scriptsize,inner sep=0pt]
+      at (.77,-.52) {#3};
+  \end{scope}%
+}
+\newcommand{\npClasses}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[npslate!75,line width=.45pt] (-.54,0)--(-.37,0)
+      (-.37,-.32)--(-.37,.32);
+    \foreach \row/\name in {.32/L,0/R,-.32/Rest}{
+      \draw[npslate!75,line width=.45pt] (-.37,\row)--(-.12,\row);
+      \filldraw[nprust!77!black,fill=nprust!16] (-.06,\row) circle[radius=.059];
+      \node[anchor=west,font=\footnotesize,inner sep=0pt]
+        at (.10,\row) {\name};
+    }
+  \end{scope}%
+}
+\tikzset{
+  tensor drawing/.style={x=1cm,y=1cm,z={(4.3mm,3.0mm)},line width=.52pt,
+    font=\small\rmfamily},
+  stage label/.style={font=\small\rmfamily\bfseries,text=npblue,align=center,
+    anchor=north,inner sep=0pt},
+  operation label/.style={font=\footnotesize\rmfamily,text=black!85,
+    align=center,anchor=north,inner sep=0pt},
+  tensor shape/.style={font=\small\rmfamily,text=npslate!86!black,inner sep=0pt},
+  architecture heading/.style={font=\bfseries\normalsize\rmfamily,
+    anchor=west,inner sep=0pt,text=npblue},
+  architecture note/.style={font=\footnotesize\rmfamily,text=npslate!86!black,
+    anchor=east,inner sep=0pt},
+  layer edge/.style={-{Latex[length=1.65mm,width=1.18mm]},draw=npslate!84,line width=.56pt}
+}

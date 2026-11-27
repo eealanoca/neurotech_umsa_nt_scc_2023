@@ -2,7 +2,7 @@
 Let $x_{ic}[n]$ denote channel $c$ of completed window $i$. We subtract each window's channel means and apply a Hann taper $w[n]$. With transform length $L=\max(256,2^{\lceil\log_2 N\rceil})$ for a window of $N$ samples, let $\boldsymbol X_i[f]$ be the column of tapered Fourier coefficients divided by $\sqrt{L\sum_n w[n]^2}$. The real band covariance and the channel log-power feature are
 \begin{align}
 S_b &= \frac{2}{K}\sum_{i=1}^{K}\sum_{f\in b}
-  \operatorname{Re}\!\left(\boldsymbol X_i[f]\boldsymbol X_i[f]^{\mathrm H}\right), &
+  \operatorname{Re}\!\left(\boldsymbol X_i[f]\boldsymbol X_i[f]^{\mathrm H}\right),\\
 z_{bc} &= \log\!\left(\max((S_b)_{cc},10^{-12})\right).
 \end{align}
 Here $K$ is the number of completed windows in a trial and $b$ is a half-open frequency band. For each class $k$, FBCSP averages $S_b/\max(\operatorname{tr}S_b,10^{-12})$ within the training class. With $A$ the resulting covariance for $k$ and $D$ the average of the other class covariances, the filters solve
@@ -26,11 +26,11 @@ Class priors are equal. The common-holdout analysis converts the discriminants t
 
 For the neural models, each window is demeaned by electrode, then scaled with channel means and standard deviations estimated on training windows. Figure~\ref{fig:decoderarchitectures} follows one $16\times250$ input through both classifiers. In EEGNet each of eight temporal filters feeds two independent spatial filters spanning all electrodes. Average pooling with width and stride 4 reduces 250 samples to 62. A depthwise length-16 filter acts separately on each of the resulting 16 maps. A pointwise convolution mixes the maps, and pooling with width and stride 8 leaves seven temporal positions. Flattening gives 112 inputs to the three-class head.
 
-\begin{figure}[tbp]
+\begin{widefigure}
 \centering\resizebox{.98\linewidth}{!}{\input{graphics/decoders}}
-\caption{Window-level EEG classifiers. Each box lists the operation and its output as electrodes by time points by feature maps. BN denotes batch normalization. The two networks use independent affine class heads. Dropout probabilities refer to training.}
+\caption{Window-level EEG classifiers. Tensor dimensions are electrodes, time positions and feature maps. Lower axes show schematic input traces and dilated kernel taps. BN denotes batch normalization. The two networks use independent affine class heads. Dropout probabilities refer to training.}
 \label{fig:decoderarchitectures}
-\end{figure}
+\end{widefigure}
 
 The temporal CNN starts with 12 electrode projections. A one-dimensional convolution at dilation $d$ linearly combines samples at offsets $dm$. For width nine, its support grows by $8d$ samples per layer. The three successive dilations give a pre-pooling receptive field of $1+8(1+4+8)=105$ samples (0.84\,s). Same padding preserves 250 positions, which global average pooling reduces to 12 features. EEGNet has 1,499 trainable scalars, including 339 in the class head. The temporal CNN has 4,239, including 39 in its head. These counts include convolution and affine biases and batch-normalization scales and offsets.
 
@@ -53,38 +53,36 @@ For the mesh-equipped model the pose was interpolated between reach and closure 
 
 \subsection{Command update and residual policy}
 Let $a_k$ be the signal age and $c_k$ the winning class confidence. Eligibility requires operation mode, valid sensing, an armed movement intent, $0\le a_k\le\SI{0.30}{\second}$ and $c_k\ge0.70$. With $e_k\in\{0,1\}$ the gate decision, $v_{\max}=1.8$ normalized units per second and componentwise saturation, the actual request update is
-\begin{equation}
- \boldsymbol r_k=\boldsymbol r_{k-1}+e_k\,
- \operatorname{clip}_{[-v_{\max}T_s,v_{\max}T_s]}\!
- \left(\operatorname{clip}_{[-1,1]}(\boldsymbol r_k^*)-\boldsymbol r_{k-1}\right).
-\end{equation}
+\begin{align}
+ \boldsymbol d_k &= \operatorname{clip}_{[-1,1]}(\boldsymbol r_k^*)-\boldsymbol r_{k-1},\\
+ \boldsymbol r_k &= \boldsymbol r_{k-1}+ e_k\,
+   \operatorname{clip}_{[-v_{\max}T_s,v_{\max}T_s]}(\boldsymbol d_k).
+\end{align}
 Calibration uses four valid disarmed packets, and recovery from degradation passes through idle before updates can resume. Figure~\ref{fig:supervisordiagram} shows normal transitions and latch priority. The discrete servo benchmark uses $U_d$, the first $d$ columns of an orthonormal cosine basis, with target $U_d\boldsymbol g$. The simultaneous synergy request is $U_d(\boldsymbol g+\boldsymbol\epsilon_k)$ and the shared request is $U_d(\boldsymbol g+0.35\boldsymbol\epsilon_k)$, where the planner supplies $\boldsymbol g$ and the same perturbation is used across strategies. Sequential control masks coordinates not yet released; direct control adds independent coordinate noise to the simultaneous request.
 
 For reinforcement learning, the observation is $(\boldsymbol x,\dot{\boldsymbol x},\boldsymbol p,\max\boldsymbol p,\boldsymbol g_{\rm ref},s_q)$ with $s_q$ a quality bit. TD3 and SAC produce $\boldsymbol a\in[-1,1]^3$ and request $\operatorname{clip}_{[-1,1]}(\boldsymbol g_{\rm ref}+0.35\boldsymbol a)$. The episode reward is
-\begin{equation}
- R_k=-\lVert\boldsymbol x_k-\boldsymbol g\rVert_2^2
-     -0.02\lVert\dot{\boldsymbol x}_k\rVert_2^2
-     -0.03\lVert\boldsymbol r_k-\boldsymbol r_{k-1}\rVert_2^2
+\begin{align}
+ R_k={}&-\lVert\boldsymbol x_k-\boldsymbol g\rVert_2^2
+     -0.02\lVert\dot{\boldsymbol x}_k\rVert_2^2 \notag\\
+     &-0.03\lVert\boldsymbol r_k-\boldsymbol r_{k-1}\rVert_2^2
      -0.8\,\mathbb{1}_{\mathcal O}(\boldsymbol x_k),
-\end{equation}
+\end{align}
 where $\mathcal O$ is the synthetic obstacle in the reduced three-coordinate environment. TD3 learns two critics with a clipped target and a delayed deterministic actor update \cite{fujimoto2018}. SAC uses two critics and a maximum-entropy actor \cite{haarnoja2018}. Figure~\ref{fig:policy} gives the trained actor and critic dimensions. The TD3 actor contains 1,635 trainable scalars. The SAC actor uses separate affine outputs for mean and scale, giving 1,734 scalars. Each critic contains 2,721 and maps a state--action pair to a scalar return estimate. Training uses minibatches of 32 from a replay buffer capped at 10,000 transitions. Both policies were evaluated on the same reference, disturbance draws and position limits. The reduced policy environment gates commands on the winning cue, confidence and signal quality. The full seven-state supervisor is evaluated separately (Fig.~\ref{fig:supervisordiagram}).
 
-\begin{figure}[tbp]
+\begin{widefigure}
 \centering\resizebox{.96\linewidth}{!}{\input{graphics/supervisor}}
 \caption{Supervisor states and normal control path. An invalid armed packet can enter degraded mode from idle or operation. Rest and rejected commands hold the previous request. Emergency and sensor faults preempt normal transitions.}
 \label{fig:supervisordiagram}
-\end{figure}
+\end{widefigure}
 
 
-\begin{figure}[tbp]
+\begin{widefigure}
 \centering\resizebox{.96\linewidth}{!}{\input{graphics/policy}}
 \caption{Residual policies for the three-coordinate simulation. Each actor has its own two-layer trunk. The SAC scale head applies softplus to maintain a positive standard deviation. Both methods fit two critics of the form shown using transitions sampled from experience replay. The simulator clips the reference-plus-residual request to $[-1,1]^3$.}
 \label{fig:policy}
-\end{figure}
+\end{widefigure}
 
-\subsection{Evaluation and run-time measurements}
+\subsection{Evaluation metrics}
 For confusion counts $C_{ij}$ (recorded class $i$, predicted class $j$), pooled balanced accuracy is $\frac{1}{3}\sum_i C_{ii}/\sum_j C_{ij}$. Subject balanced accuracy applies this expression within each complete-label subject and then averages subjects. Macro $F_1$ averages $2C_{ii}/(\sum_j C_{ij}+\sum_j C_{ji})$. Precision is reported as zero for an absent predicted class, accompanied by its zero prediction count. We also report one-vs-rest ROC area and average precision with grouped score ties, Cohen's $\kappa$, log loss, the multiclass Brier score $n^{-1}\sum_j\sum_i(p_{ji}-y_{ji})^2$, and top-label calibration error. Calibration error weights the absolute difference between mean confidence and observed accuracy in each of ten uniform bins by the bin's sample fraction. The calibration panels are descriptive because the confidence bins can be sparse.
 
 Matched control summaries use per-scenario differences against direct control or against the reference-only policy. Percentile intervals resample complete matched scenario pairs 2,000 times. The held-out replay threshold sweep reports correct and opposite hand commands per hand trial, and commands per rest trial. Its denominators therefore differ from the accepted-only error in the trial-classifier confidence curve.
-
-For the offline native deployment, we timed a synthetic spectral classification and replay of a 23-frame supervisor fixture as separate process invocations, with 20 measured repetitions and one warm-up per workload and backend. Elapsed time includes launch and wrapper overhead; peak resident memory is reported by GNU time. Measurements on x86-64 and ARM64 QEMU characterize the local bench, including emulator overhead. Figure~\ref{fig:deployment} shows the two executable entry points and their separate outputs.

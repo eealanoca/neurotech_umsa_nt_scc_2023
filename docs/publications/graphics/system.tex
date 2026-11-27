@@ -1,32 +1,22 @@
 \begin{tikzpicture}[x=1cm,y=1cm,
-  unit/.style={npbox,text width=29mm,minimum height=10mm},
-  result/.style={unit,draw=npteal,fill=npteal!5},
-  phase/.style={font=\small\bfseries\rmfamily,text=npblue,anchor=west,inner sep=0pt}]
-\node[phase] at (0,.94) {A\quad EEG evaluation};
-\node[unit] (archive) at (1.56,0) {Audited recordings\\subject partitions};
-\node[unit] (fit) at (5.28,0) {Model fitting\\and validation};
-\node[unit] (eeg) at (9.0,0) {Held-out EEG\\predictions};
-\node[result] (score) at (12.72,0) {Trial and\\subject metrics};
-\draw[npedge] (archive)--(fit);
-\draw[npedge] (fit)--(eeg);
-\draw[npedge] (eeg)--(score);
-\node[phase] at (0,-1.32) {B\quad Supervised simulation};
-\node[unit,text width=42mm] (map) at (9.0,-1.45) {EEGNet windows or\\trial-end waveform score};
-\draw[npedge] (eeg)--(map);
-\node[unit] (planner) at (1.56,-3.0) {Assigned targets\\and disturbances};
-\node[unit] (ctrl) at (5.28,-3.0) {Four tracking\\strategies};
-\node[unit,draw=nprust,fill=nprust!6] (sup) at (9.0,-3.0) {Request, confidence\\and interlocks};
-\node[result] (plant) at (12.72,-3.0) {Simulink servo\\and event log};
-\draw[npedge] (planner)--(ctrl);
-\draw[npedge] (ctrl)--(sup);
-\draw[npedge] (map)--(sup);
-\draw[npedge] (sup)--(plant);
-\node[phase] at (0,-4.04) {C\quad Prescribed-motion experiment};
-\node[unit] (driver) at (1.56,-4.94) {Driver trajectory\\$\boldsymbol u(t)$};
-\node[unit] (urdf) at (5.28,-4.94) {URDF coupling\\$\boldsymbol q=B\boldsymbol u$};
-\node[result] (sm) at (9.0,-4.94) {Simscape\\Multibody};
-\node[result] (sense) at (12.72,-4.94) {Joint position\\and effort};
-\draw[npedge] (driver)--(urdf);
-\draw[npedge] (urdf)--(sm);
-\draw[npedge] (sm)--(sense);
+  lane/.style={font=\footnotesize\bfseries,anchor=west,text=npblue},
+  point/.style={circle,fill=npblue,inner sep=1.65pt},
+  flow/.style={font=\footnotesize\bfseries,anchor=north,align=center,text=black},
+  link/.style={npedge,line width=.7pt}]
+% The horizontal rails identify separate methods and outputs. The only cross-rail path is replay.
+\foreach \y/\title in {0/{A\quad EEG evaluation},-1.6/{B\quad Simulink tracking and replay},-3.2/{C\quad Prescribed mechanics}}{
+  \node[lane] at (0,\y+.64){\title};
+  \draw[npslate!25] (0,\y+.36)--(15,\y+.36);
+  \foreach \x in {1.32,5.30,9.44,13.56} \node[point] at (\x,\y){};
+  \foreach \from/\to in {1.32/5.30,5.30/9.44,9.44/13.56}
+    \draw[link] (\from+.07,\y)--(\to-.075,\y);
+}
+\foreach \x/\label in {1.32/{Audited EEG\\Subject partitions},5.30/{Model fitting\\Validation},9.44/{Held-out scores\\Window or trial},13.56/{Classification\\Trial and subject metrics}}
+  \node[flow] at (\x,-.09){\label};
+\foreach \x/\label in {1.32/{Assigned targets\\and disturbances},5.30/{Four tracking\\strategies},9.44/{Supervisor\\Request and interlocks},13.56/{Simulink servo\\Position and event logs}}
+  \node[flow] at (\x,-1.69){\label};
+\foreach \x/\label in {1.32/{Driver trajectory\\$\boldsymbol u(t)$},5.30/{URDF coupling\\$\boldsymbol q=B\boldsymbol u$},9.44/{Simscape\\Multibody},13.56/{Joint sensors\\Position and effort}}
+  \node[flow] at (\x,-3.29){\label};
+\draw[npedge,draw=nprust,line width=.8pt] (9.44,-.79)--(9.44,-1.51);
+\node[anchor=west,font=\footnotesize,text=nprust,fill=white,inner sep=1pt] at (9.61,-.99){Offline score replay};
 \end{tikzpicture}

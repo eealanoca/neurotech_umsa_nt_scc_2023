@@ -1,12 +1,11 @@
 \documentclass[preprint,11pt,number]{elsarticle}
 \input{setup}
-\usepackage[a4paper,left=29mm,right=29mm,top=25mm,bottom=26mm]{geometry}
+\usepackage[a4paper,left=25mm,right=25mm,top=23mm,bottom=23mm]{geometry}
 \usepackage{placeins}
 \begin{document}
 \begin{frontmatter}
 \input{frontmatter}
 \end{frontmatter}
-\noindent\textit{Preprint for technical review.}
 \input{study}
 \appendix
 \section{Reproduction and data access}
@@ -20,6 +19,10 @@ Audit with \texttt{run\_eeg('audit')}. Then run \texttt{run\_eeg('all')}.
 \item Run \texttt{evaluate\_decoder\_revision} and \texttt{evaluate\_eegmmidb} for the added spatial comparison and independent calibration experiment.
 \item Run \texttt{run\_milimb\_comparison("develop")} to train and select the three families. Run \texttt{run\_milimb\_comparison("test")} to score the frozen settings, regenerate the paired statistics and write the figure data. The waveform readout accepts one complete $500\times16$ trial. Run \texttt{run\_finalist\_replay} for the trial-end Simulink results.
 \end{enumerate}
+
+\input{architecture-appendix}
+\input{mechanics-appendix}
+\input{deployment-appendix}
 
 \section{Discrimination and probability scores}
 \begin{table}[!htbp]

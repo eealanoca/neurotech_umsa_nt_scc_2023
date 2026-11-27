@@ -1,28 +1,48 @@
 \begin{tikzpicture}[x=1cm,y=1cm,
-  block/.style={npbox,text width=26mm,minimum height=11mm},
-  port/.style={block,draw=npteal,fill=npteal!5},
-  section/.style={font=\small\bfseries\rmfamily,text=npblue,anchor=west,inner sep=0pt}]
-\node[section] at (0,0) {A\quad Residual actor};
-\draw[npblue!38] (0,-.22)--(14.6,-.22);
-\node[block] (obs) at (1.45,-1.54) {Observation\\$s\in\mathbb{R}^{14}$};
-\node[block] (trunk) at (4.79,-1.54) {Affine $14\to32\to32$\\ReLU after each};
-\node[block,text width=31mm] (td) at (8.51,-.90) {TD3\quad affine $32\to3$\\$\tanh$ residual};
-\node[block,text width=31mm] (sac) at (8.51,-2.24) {SAC\quad two $32\to3$ heads\\mean and softplus scale};
-\node[port,text width=32mm] (action) at (12.76,-1.54) {Bounded action $a$\\request $g_{\rm ref}+0.35a$};
-\draw[npedge] (obs)--(trunk);
-\draw[npedge,rounded corners=1.5pt] (trunk.east)--(6.53,-1.54)|-(td.west);
-\draw[npedge,rounded corners=1.5pt] (trunk.east)--(6.53,-1.54)|-(sac.west);
-\draw[npedge,rounded corners=1.5pt] (td.east)--(10.60,-.90)|-([yshift=1.3mm]action.west);
-\draw[npedge,rounded corners=1.5pt] (sac.east)--(10.60,-2.24)|-([yshift=-1.3mm]action.west);
-\node[section] at (0,-3.40) {B\quad Each of two independent critics};
-\draw[npblue!38] (0,-3.62)--(14.6,-3.62);
-\node[block] (state) at (1.45,-4.33) {Observation\\affine $14\to32$};
-\node[block] (act) at (1.45,-5.60) {Action\\affine $3\to32$};
-\node[block] (join) at (4.91,-4.96) {Concatenate\\64 features, ReLU};
-\node[block] (hidden) at (8.51,-4.96) {Affine $64\to32$\\ReLU};
-\node[port,text width=32mm] (q) at (12.76,-4.96) {Affine $32\to1$\\$Q_i(s,a)$};
-\draw[npedge,rounded corners=1.5pt] (state.east)--(3.18,-4.33)|-([yshift=1.3mm]join.west);
-\draw[npedge,rounded corners=1.5pt] (act.east)--(3.18,-5.60)|-([yshift=-1.3mm]join.west);
-\draw[npedge] (join)--(hidden);
-\draw[npedge] (hidden)--(q);
+  vector/.style={font=\footnotesize,anchor=east,align=right},
+  stage/.style={font=\footnotesize,align=center,text=npslate,anchor=north},
+  rule/.style={nphead,inner sep=0pt},
+  concatmark/.style={circle,draw=npteal,fill=npteal!6,minimum width=5mm,inner sep=.3pt,font=\scriptsize\bfseries,text=npteal}]
+% Equally spaced marks are a schematic channel axis. Counts are explicitly labeled.
+\def\dense#1#2#3#4{\begin{scope}[shift={(#1,#2)}]
+  \foreach \y in {-.29,-.145,0,.145,.29}
+    \draw[#4,line width=1pt,line cap=round] (-.155,\y)--(.155,\y);
+  \node[stage] at (0,-.44){#3};
+\end{scope}}
+\node[rule] at (0,1.10){A\enspace Residual actor};
+\draw[npslate!27] (0,.86)--(15,.86);
+\node[vector] (obs) at (1.78,0){\(s\in\mathbb R^{14}\)\\Observation};
+\dense{2.71}{0}{Affine \(14\to32\)}{npblue}
+\dense{5.00}{0}{Affine \(32\to32\)}{npblue}
+\draw[npedge] (obs.east)--(2.44,0);
+\draw[npedge] (2.98,0)--node[stage,above=.06cm]{ReLU}(4.73,0);
+\draw[npedge] (5.27,0)--node[stage,above=.06cm]{ReLU}(6.95,0);
+\draw[draw=npslate,line width=.55pt] (6.95,-.89)--(6.95,.46);
+\draw[npedge] (6.95,.46)--(7.75,.46);
+\draw[npedge] (6.95,-.89)--(7.75,-.89);
+\node[anchor=west,font=\footnotesize\bfseries,text=npblue] at (7.81,.65){TD3 output};
+\node[anchor=west,font=\footnotesize] at (7.81,.27){\(32\to3\), then \(\tanh\)};
+\node[anchor=west,font=\footnotesize\bfseries,text=nprust] at (7.81,-.72){SAC outputs};
+\node[anchor=west,font=\footnotesize,align=left] at (7.81,-1.14){Mean and softplus scale\\Two affine \(32\to3\) heads};
+\draw[npedge,rounded corners=2pt] (10.76,.46)--(12.12,.46)--(12.12,-.19);
+\draw[npedge,rounded corners=2pt,draw=nprust] (10.76,-.89)--(12.12,-.89)--(12.12,-.30);
+\node[anchor=west,font=\footnotesize,align=left] at (12.42,-.23){Bounded residual \(\boldsymbol a\)\\Request \(g_{\rm ref}+0.35\boldsymbol a\)};
+\node[rule] at (0,-2.29){B\enspace Structure of each critic};
+\draw[npslate!27] (0,-2.52)--(15,-2.52);
+\node[vector] (s) at (1.78,-3.13){\(s\in\mathbb R^{14}\)};
+\node[vector] (a) at (1.78,-4.29){\(\boldsymbol a\in\mathbb R^3\)};
+\dense{2.71}{-3.13}{\(14\to32\)}{npblue}
+\dense{2.71}{-4.29}{\(3\to32\)}{nprust}
+\draw[npedge] (s.east)--(2.44,-3.13);
+\draw[npedge] (a.east)--(2.44,-4.29);
+\node[concatmark] (concat) at (5.14,-3.71){\(\Vert\)};
+\draw[npedge,rounded corners=2pt] (2.98,-3.13)--(4.06,-3.13)|-(concat.north west);
+\draw[npedge,rounded corners=2pt,draw=nprust] (2.98,-4.29)--(4.06,-4.29)|-(concat.south west);
+\node[stage] at (5.14,-4.12){Concatenate\\64 features};
+\dense{8.02}{-3.71}{Affine \(64\to32\)}{npblue}
+\dense{11.07}{-3.71}{Affine \(32\to1\)}{npblue}
+\draw[npedge] (concat)--node[stage,above=.07cm]{ReLU}(7.75,-3.71);
+\draw[npedge] (8.29,-3.71)--node[stage,above=.07cm]{ReLU}(10.81,-3.71);
+\draw[npedge] (11.34,-3.71)--(12.72,-3.71);
+\node[anchor=west,font=\footnotesize] at (12.78,-3.71){\(Q_i(s,\boldsymbol a)\)};
 \end{tikzpicture}

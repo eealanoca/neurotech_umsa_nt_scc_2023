@@ -1,29 +1,66 @@
-\begin{tikzpicture}[x=1cm,y=1cm,
-  stage/.style={npbox,minimum height=18mm,text width=32mm,inner sep=2.2pt},
-  head/.style={stage,draw=npteal,fill=npteal!5},
-  note/.style={font=\scriptsize\rmfamily,text=npslate,inner sep=0pt},
-  section/.style={font=\small\bfseries\rmfamily,text=npblue,anchor=west,inner sep=0pt}]
-\node[section] at (0,0) {A\quad EEGNet};
-\node[note,anchor=east] at (15.0,0) {Standardized input $16\times250\times1$};
-\draw[npblue!38] (0,-.21)--(15,-.21);
-\node[stage] (ea) at (1.72,-1.32) {\textbf{Temporal bank}\\$1\times32$, 8 filters\\batch normalization\\[2pt]$16\times250\times8$};
-\node[stage] (eb) at (5.58,-1.32) {\textbf{Spatial projection}\\$16\times1$, 8 groups\\BN, ELU, pool 4\\[2pt]$1\times62\times16$};
-\node[stage] (ec) at (9.44,-1.32) {\textbf{Separable bank}\\$1\times16$ depthwise\\mix, BN, ELU, pool 8\\[2pt]$1\times7\times16$};
-\node[head] (ed) at (13.30,-1.32) {\textbf{Class projection}\\flatten 112 features\\affine + softmax\\[2pt]$3$ probabilities};
-\draw[npedge] (ea.east)--(eb.west);
-\draw[npedge] (eb.east)--(ec.west);
-\draw[npedge] (ec.east)--(ed.west);
-\node[note,anchor=north,yshift=-.7mm] at (eb.south) {Dropout 0.30};
-\node[note,anchor=north,yshift=-.7mm] at (ec.south) {Dropout 0.30};
-\node[section] at (0,-2.99) {B\quad Dilated temporal CNN};
-\node[note,anchor=east] at (15.0,-2.99) {Standardized input $16\times250\times1$};
-\draw[npblue!38] (0,-3.20)--(15,-3.20);
-\node[stage] (ta) at (1.72,-4.31) {\textbf{Spatial projection}\\$16\times1$, 12 filters\\BN, ReLU\\[2pt]$1\times250\times12$};
-\node[stage] (tb) at (5.58,-4.31) {\textbf{Temporal layers 1, 2}\\$1\times9$, dilations 1, 4\\BN, ReLU after each\\[2pt]$1\times250\times12$};
-\node[stage] (tc) at (9.44,-4.31) {\textbf{Temporal layer 3}\\$1\times9$, dilation 8\\ReLU, global average\\[2pt]$1\times1\times12$};
-\node[head] (td) at (13.30,-4.31) {\textbf{Class projection}\\12 pooled features\\affine + softmax\\[2pt]$3$ probabilities};
-\draw[npedge] (ta.east)--(tb.west);
-\draw[npedge] (tb.east)--(tc.west);
-\draw[npedge] (tc.east)--(td.west);
-\node[note,anchor=north,yshift=-.7mm] at (tc.south) {Dropout 0.25};
+\begingroup
+\input{graphics/network_glyphs}
+\begin{tikzpicture}[tensor drawing]
+\path[use as bounding box] (-.30,1.57) rectangle (14.92,-5.03);
+
+\node[architecture heading] at (-.22,1.46) {A\quad EEGNet};
+\node[architecture note] at (14.78,1.46) {1,499 trainable parameters};
+\draw[npblue!28,line width=.47pt] (-.22,1.23) -- (14.78,1.23);
+
+\npEpoch{.79}{0}{$t$}
+\npTensor{3.48}{0}{1.50}{.76}{.72}{npblue}
+\npTensor{6.27}{0}{1.13}{.24}{1.00}{npteal}
+\npTensor{9.13}{0}{1.13}{.24}{1.00}{npblue}
+\npTensor{11.58}{0}{.66}{.24}{1.00}{npteal}
+\npClasses{14.16}{0}
+\foreach \start/\stop in {1.65/2.61,4.60/5.59,7.36/8.47,10.25/11.13,12.46/13.53}{
+  \draw[layer edge] (\start,0) -- (\stop,0);
+}
+\foreach \x/\dims/\name/\detail in {
+  .79/$16\times250\times1$/Input/{2 s of EEG},
+  3.48/$16\times250\times8$/Temporal/{\(1\times32\), BN},
+  6.27/$1\times62\times16$/{Spatial and pool}/{\shortstack{\(16\times1\), 8 groups\\BN, ELU, pool /4}},
+  9.13/$1\times62\times16$/Separable/{\shortstack{\(1\times16\) depthwise\\\(1\times1\) mix, BN, ELU}},
+  11.58/$1\times7\times16$/Pool/{Mean pool /8},
+  14.16/\(\mathbb R^3\)/Readout/{\(112\to3\), softmax}
+}{
+  \node[tensor shape] at (\x,.82) {\dims};
+  \node[stage label] at (\x,-.79) {\name};
+  \node[operation label] at (\x,-1.11) {\detail};
+}
+
+\begin{scope}[yshift=-3.41cm]
+\node[architecture heading] at (-.22,1.40) {B\quad Dilated temporal CNN};
+\node[architecture note] at (14.78,1.40) {4,239 trainable parameters};
+\draw[npblue!28,line width=.47pt] (-.22,1.17) -- (14.78,1.17);
+
+\npEpoch{.79}{0}{$t$}
+\npTensor{3.35}{0}{1.41}{.24}{.87}{npteal}
+\foreach \x/\stride in {5.76/.029,8.12/.105,10.48/.20}{
+  \begin{scope}[shift={(\x,0)}]
+    \draw[npblue!45,line width=.45pt] (-.92,-.18)--(.92,-.18);
+    \foreach \tap in {-4,...,4}
+      \draw[npblue!70,line width=.34pt] ({\stride*\tap},-.17)--({\stride*\tap},.10);
+    \foreach \tap in {-4,...,4}
+      \fill[npblue!83] ({\stride*\tap},.12) circle[radius=.014];
+  \end{scope}
+}
+\npClasses{14.03}{0}
+\foreach \start/\stop in {1.67/2.51,4.45/4.78,6.76/7.12,9.12/9.49,11.50/13.42}{
+  \draw[layer edge] (\start,0) -- (\stop,0);
+}
+\foreach \x/\dims/\name/\detail in {
+  .79/$16\times250\times1$/Input/{2 s of EEG},
+  3.35/$1\times250\times12$/Projection/{\shortstack{\(16\times1\)\\BN, ReLU}},
+  5.76/$1\times250\times12$/Dilation 1/{\shortstack{\(1\times9\)\\BN, ReLU}},
+  8.12/$1\times250\times12$/Dilation 4/{\shortstack{\(1\times9\)\\BN, ReLU}},
+  10.48/$1\times250\times12$/Dilation 8/{\shortstack{\(1\times9\)\\ReLU}},
+  14.03/\(\mathbb R^3\)/Readout/{\shortstack{Global mean\\\(12\to3\), softmax}}
+}{
+  \node[tensor shape] at (\x,.76) {\dims};
+  \node[stage label] at (\x,-.73) {\name};
+  \node[operation label] at (\x,-1.05) {\detail};
+}
+\end{scope}
 \end{tikzpicture}
+\endgroup

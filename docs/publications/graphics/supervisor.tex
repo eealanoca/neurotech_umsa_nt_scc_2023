@@ -1,26 +1,30 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[npbox,text width=17mm] (init) at (.70,0) {Initialize};
-\node[npbox,text width=18mm] (cal) at (3.18,0) {Calibrate};
-\node[npbox,text width=16mm] (idle) at (6.15,0) {Idle};
-\node[npout,text width=18mm] (active) at (9.13,0) {Operate};
-\node[npgate,text width=19mm] (degrade) at (11.89,0) {Degrade};
+\begin{tikzpicture}[x=1cm,y=1cm,
+  state/.style={circle,draw=npblue,line width=.65pt,fill=npblue!5,minimum size=5.4mm,
+      inner sep=0pt,font=\small\bfseries,text=npblue},
+  latch/.style={state,draw=nprust,text=nprust,fill=nprust!7},
+  statetext/.style={font=\small\bfseries,anchor=north,align=center},
+  condition/.style={font=\footnotesize,align=center,text=npslate,fill=white,inner sep=2pt}]
+\node[state,label={[statetext]below:Initialize}] (init) at (.55,0){1};
+\node[state,label={[statetext]below:Calibrate}] (cal) at (3.13,0){2};
+\node[state,label={[statetext]below:Idle}] (idle) at (6.34,0){3};
+\node[state,draw=npteal,text=npteal,fill=npteal!8,label={[statetext]below:Operate}] (run) at (9.89,0){4};
+\node[state,label={[statetext]below:Degraded}] (degrade) at (13.72,0){5};
 \draw[npedge] (init)--(cal);
-\draw[npedge] (cal)--(idle);
-\node[nplabel] at (4.67,.79) {Four valid\\disarmed samples};
-\draw[npedge,bend left=18] (idle) to (active);
-\node[nplabel] at (7.64,.99) {Armed and trusted\\movement intent};
-\draw[npedge,bend left=18] (active) to (idle);
-\node[nplabel] at (7.64,-.66) {Disarm or rest};
-\draw[npedge] (active)--(degrade);
-\node[nplabel] at (10.54,.78) {Armed, untrusted\\input};
-\draw[npedge,rounded corners=3pt] (degrade.south) -- ++(0,-.77) -| ([xshift=-1mm]idle.south);
-\node[nplabel] at (9.57,-1.48) {Trusted input restores idle};
-\node[npgate,text width=23mm] (fault) at (8.55,-2.47) {Sensor fault\\latched};
-\node[npgate,text width=23mm] (stop) at (11.62,-2.47) {Emergency\\latched};
-\node[nplabel,text width=32mm] (prior) at (4.42,-2.47) {Tick priority\\Emergency, sensor fault, normal transitions};
-\draw[npedge] (prior.east)--(fault.west);
-\draw[npedge,rounded corners=3pt] (prior.east) -- ++(.32,0) |- (11.62,-1.79) -- (stop.north);
-\draw[npedge,rounded corners=3pt] (fault.south) -- ++(0,-.57) -| (init.south);
-\draw[npedge,rounded corners=3pt] (stop.south) -- ++(0,-.57) -- (8.55,-3.49);
-\node[nplabel] at (4.63,-3.72) {Disarmed reset after the relevant fault clears};
+\draw[npedge] (cal)--node[condition,above=1.8pt]{Four valid\\disarmed ticks}(idle);
+\draw[npedge] (idle)--node[condition,above=1.8pt]{Armed, trusted\\movement intent}(run);
+\draw[npedge] (run)--node[condition,above=1pt]{Armed and untrusted}(degrade);
+\draw[npedge,rounded corners=2pt] (run.south east) -- (10.60,-.78) --node[condition]{Disarm or trusted rest} (6.96,-.78)
+  --(6.96,-.38)--(idle.south east);
+\draw[npedge,rounded corners=2pt] (degrade.south east)--(14.43,-1.44)--node[condition]{Trusted input or disarm returns to idle}(5.46,-1.44)
+  --(5.46,-.44)--(idle.south west);
+\draw[npedge,rounded corners=2pt,densely dashed] (idle.north east) -- (7.10,.77) --node[condition]{Armed and untrusted} (13.72,.77) --(degrade.north);
+\draw[npslate!27] (0,-1.93)--(15,-1.93);
+\node[anchor=west,font=\footnotesize\bfseries,text=nprust] at (0,-2.28){Fault precedence on every tick};
+\node[latch,label={[statetext]below:Emergency}] (stop) at (5.82,-2.54){7};
+\node[latch,label={[statetext]below:Sensor fault}] (fault) at (9.66,-2.54){6};
+\node[anchor=west,font=\footnotesize,text=npslate] at (10.65,-2.54){Normal transitions};
+\draw[npedge,draw=nprust] (stop)--node[condition,above=1pt]{evaluated before}(fault);
+\draw[npedge,draw=nprust] (fault)--(10.58,-2.54);
+\node[anchor=west,font=\footnotesize,text=npslate] at (0,-3.64)
+  {Emergency and sensor-fault states latch until a disarmed reset with the fault cleared.};
 \end{tikzpicture}

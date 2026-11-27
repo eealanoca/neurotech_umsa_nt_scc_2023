@@ -3,10 +3,11 @@ We compared 24 candidates using development data: two montages, four feature fam
 
 Validation subject balanced accuracy selected the model, with macro ROC area and log loss used to break ties. Temperature was fit on validation by class-balanced cross-entropy. Selection favored the full montage, concatenated tangent and band-power features, and 0.85 LDA shrinkage. This model reached \SpatialValidationBA{} on validation and \SpatialHoldoutBA{} on the 11-subject holdout. Its paired balanced-accuracy change against the stored EEGNet was \SpatialDelta{} (95\% subject-bootstrap interval [\SpatialDeltaLow{}, \SpatialDeltaHigh{}]). Table~\ref{tab:revision} gives the test scores. The spatial revision did not improve cue discrimination, and its trial-level predictions were excluded from control replay.
 
-\begin{table}[tbp]
+\begin{table}[!tbp]
 \centering\small
 \caption{MILimbEEG revision evaluated on the same 435 held-out trials. Balanced accuracy gives each subject equal weight.}
 \label{tab:revision}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{l*{5}{S[table-format=1.3]}}
 \toprule
 Method & {Bal. acc.} & {Macro $F_1$} & {Macro ROC} & {Log loss} & {ECE}\\
@@ -23,7 +24,7 @@ We tested the classifiers separately on imagined left- versus right-fist movemen
 
 Each subject supplied labeled training runs. In the leave-one-run-out analysis, classifiers trained on two runs and predicted the third. In the chronological analysis, runs 04 and 08 trained the model and run 12 supplied all test predictions. Tangent LDA achieved \ExternalFinalBA{} mean balanced accuracy for this final run (Table~\ref{tab:external}, Fig.~\ref{fig:external}). Figure~\ref{fig:external} uses percentile intervals from 4,000 participant resamples. This benchmark measures discrimination following individual calibration, under a different montage and two-class task. It does not establish discrimination of rest or transfer to unseen users.
 
-\begin{table}[tbp]
+\begin{widetable}
 \centering\small
 \caption{PhysioNet two-class imagery results after individual calibration. Balanced accuracy is averaged by subject. ROC area is pooled across trials.}
 \label{tab:external}
@@ -34,7 +35,7 @@ Protocol & Classifier & Trials & Bal. acc. [95\% interval] & {Macro ROC}\\
 \tableinput{validation-external-table.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{widetable}
 
 \begin{figure}[tbp]
 \centering\input{graphics/independent_validation}

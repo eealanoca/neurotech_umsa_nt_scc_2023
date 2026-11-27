@@ -1,41 +1,46 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[nphead] at (-.65,1.14) {Arm chain in order from the fixed base};
-\node[npbox,text width=14mm] (base) at (.16,.3) {Base};
-\node[npbox,text width=16mm] (s) at (2.04,.3) {Shrug\\$P_z$};
-\node[npbox,text width=16mm] (y) at (3.97,.3) {Yaw\\$R_z$};
-\node[npbox,text width=16mm] (r) at (5.90,.3) {Roll\\$R_x$};
-\node[npbox,text width=16mm] (p) at (7.81,.3) {Pitch\\$R_y$};
-\node[npbox,text width=16mm] (e) at (9.73,.3) {Elbow\\$R_y$};
-\node[npbox,text width=16mm] (w) at (11.66,.3) {Wrist roll\\$R_x$};
-\node[npbox,text width=17mm] (wp) at (13.60,.3) {Wrist pitch\\$R_y$};
-\draw[npedge] (base)--(s);
-\draw[npedge] (s)--(y);
-\draw[npedge] (y)--(r);
-\draw[npedge] (r)--(p);
-\draw[npedge] (p)--(e);
-\draw[npedge] (e)--(w);
-\draw[npedge] (w)--(wp);
-\node[nphead] at (1.5,-.68) {Hand branches and four independent drivers};
-\node[npout,text width=19mm] (palm) at (.4,-2.04) {Palm};
-\node[npbox,text width=23mm] (opp) at (3.04,-1.28) {Thumb\\opposition};
-\node[npbox,text width=23mm] (tf) at (5.86,-1.28) {Thumb flexion};
-\node[npgate,text width=20mm] (td) at (8.54,-1.28) {Thumb distal\\$\times0.65$};
-\node[npbox,text width=23mm] (if) at (3.04,-2.67) {Index flexion};
-\node[npgate,text width=23mm] (id) at (5.86,-2.67) {Index distal\\$\times0.70$};
-\node[npbox,text width=23mm] (mf) at (3.04,-4.05) {Middle flexion};
-\node[npgate,text width=23mm] (md) at (5.86,-4.05) {Middle distal\\$\times0.70$};
-\node[npgate,text width=18mm] (ring) at (8.54,-3.39) {Ring flexion\\$\times0.85$};
-\node[npgate,text width=18mm] (little) at (8.54,-4.71) {Little flexion\\$\times0.75$};
-\draw[npedge] (palm.east) -- ++(.25,0) |- (opp.west);
-\draw[npedge] (palm.east) -- ++(.25,0) |- (if.west);
-\draw[npedge] (palm.east) -- ++(.25,0) |- (mf.west);
-\draw[npedge] (opp)--(tf);
-\draw[npedge,dashed] (tf)--(td);
-\draw[npedge,dashed] (if)--(id);
-\draw[npedge,dashed] (mf)--(md);
-\draw[npedge,dashed] (mf.east) -- ++(.12,0) |- (ring.west);
-\draw[npedge,dashed] (mf.east) -- ++(.12,0) |- (little.west);
-\draw[npedge,rounded corners=3pt] (wp.south) -- ++(0,-.22) -| (palm.north);
-\node[nplabel,text width=33mm,anchor=west] at (10.16,-3.65)
-  {\(P\) is prismatic. \(R\) is revolute.\\Dashed arrows show\\mimic drivers.};
+\begin{tikzpicture}[x=1cm,y=1cm,
+  revolute/.style={circle,draw=npblue,fill=white,minimum size=1.7mm,inner sep=0pt},
+  linear/.style={revolute,rectangle},
+  derived/.style={revolute,draw=nprust,fill=nprust!15},
+  jointlabel/.style={align=center,font=\footnotesize,anchor=north,inner sep=1pt},
+  rail/.style={draw=npslate,line width=.55pt},
+  mimic/.style={npedge,densely dashed,draw=nprust}]
+\node[nphead] at (0,1.03){A\enspace Arm chain};
+\draw[npslate!25] (0,.78)--(15,.78);
+\draw[rail] (.4,0)--(14.5,0);
+\fill[npblue] (.5,0) circle (1.4pt);
+\node[jointlabel] at (.5,-.17){Base};
+\node[linear] at (2.45,0){};
+\node[jointlabel] at (2.45,-.17){Shoulder shrug\\$P_z$};
+\foreach \x/\label/\axis in {4.43/Yaw/z,6.21/Roll/x,7.98/Pitch/y,9.89/Elbow/y,11.95/Wrist roll/x,14.02/Wrist pitch/y}{
+  \node[revolute] at (\x,0){};
+  \node[jointlabel] at (\x,-.17){\label\\$R_{\axis}$};
+}
+\node[nphead] at (0,-1.14){B\enspace Hand branches and mimic gains};
+\draw[npslate!25] (0,-1.40)--(15,-1.40);
+\draw[rail] (1.5,-2.88)--(2.60,-2.88) (2.60,-1.93)--(2.60,-3.86);
+\node[anchor=east,font=\footnotesize\bfseries] at (1.48,-2.88){Palm};
+\draw[rail] (2.60,-1.93)--(8.32,-1.93) (2.60,-2.88)--(8.32,-2.88) (2.60,-3.86)--(8.32,-3.86);
+\foreach \x/\y/\label in {3.82/-1.93/Thumb opposition,6.20/-1.93/Thumb flexion,4.1/-2.88/Index flexion,4.1/-3.86/Middle flexion}{
+  \node[revolute] at (\x,\y){};
+  \node[jointlabel] at (\x,\y-.16){\label};
+}
+\foreach \x/\y/\label/\gain in {8.4/-1.93/Thumb distal/0.65,8.4/-2.88/Index distal/0.70,8.4/-3.86/Middle distal/0.70}{
+  \node[derived] at (\x,\y){};
+  \node[jointlabel] at (\x,\y-.16){\label};
+}
+\draw[mimic] (6.34,-1.75)--(8.25,-1.75);
+\draw[mimic] (4.25,-2.70)--(8.25,-2.70);
+\draw[mimic] (4.25,-3.68)--(8.25,-3.68);
+\draw[mimic,rounded corners=2pt] (4.18,-3.72)--(4.18,-3.45)--(10.88,-3.45)--(10.88,-3.16)--(11.25,-3.16);
+\draw[mimic,rounded corners=2pt] (10.88,-3.45)--(10.88,-4.10)--(11.25,-4.10);
+\foreach \y/\gain in {-1.93/0.65,-2.88/0.70,-3.86/0.70}{
+  \node[font=\scriptsize,text=nprust,anchor=south,fill=white,inner sep=.55pt] at (7.64,\y+.18){$\times\gain$};
+}
+\node[derived] at (11.38,-3.16){};
+\node[derived] at (11.38,-4.10){};
+\node[anchor=west,font=\footnotesize] at (11.56,-3.16){Ring flexion \(\times0.85\)};
+\node[anchor=west,font=\footnotesize] at (11.56,-4.10){Little flexion \(\times0.75\)};
+\node[anchor=west,font=\footnotesize,text=npslate] at (0,-4.72)
+  {\(P\) denotes translation and \(R\) rotation. Dashed arrows indicate mimic relations.};
 \end{tikzpicture}

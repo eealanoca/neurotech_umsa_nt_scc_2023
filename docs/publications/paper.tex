@@ -1,10 +1,13 @@
-\documentclass[3p,number]{elsarticle}
+\documentclass[final,5p,twocolumn,number]{elsarticle}
+\newcommand{\JournalLayout}{}
 \input{setup}
+\usepackage{flushend}
 \begin{document}
 \begin{frontmatter}
 \input{frontmatter}
 \end{frontmatter}
 \input{study}
+\setlength{\bibsep}{0pt plus .25pt}
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
 \end{document}

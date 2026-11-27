@@ -3,8 +3,34 @@
 \usepackage{txfonts}
 \setlength{\emergencystretch}{1em}
 \usepackage{tikz,pgfplots,pgfplotstable}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning,calc,3d}
 \input{graphics/styles}
+\ifdefined\JournalLayout
+  \usepackage{stfloats}
+  \newcommand{\ComparisonWidth}{.89\linewidth}
+  \newcommand{\MotionWidth}{.87\linewidth}
+  \newenvironment{widefigure}{\begin{figure*}[!tbp]}{\end{figure*}}
+  \newenvironment{widetable}{\begin{table*}[!tbp]}{\end{table*}}
+\else
+  \newcommand{\ComparisonWidth}{.98\linewidth}
+  \newcommand{\MotionWidth}{.98\linewidth}
+  \newenvironment{widefigure}{\begin{figure}[!tbp]}{\end{figure}}
+  \newenvironment{widetable}{\begin{table}[!tbp]}{\end{table}}
+\fi
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.70}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.72}
+\renewcommand{\dbltopfraction}{.88}
+\renewcommand{\dblfloatpagefraction}{.85}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
 \usepackage[hidelinks]{hyperref}
 \makeatletter
 \newcommand*\tableinput[1]{\@@input#1 }

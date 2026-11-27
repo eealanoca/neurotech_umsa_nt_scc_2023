@@ -1,7 +1,7 @@
 \subsection{Comparison on a common subject holdout}
 To compare the four decoders on an identical cohort, we refit the two classical classifiers using the same training subjects, class-balanced 456 trials and three completed two-second windows per trial used by the neural training pipeline. The classical fits used no validation decisions. The 435 recordings from 11 test subjects and the original neural weights were then held fixed. A second pass through the saved networks reproduced the original EEGNet and TCN confusion counts exactly. This comparison uses a one-second hop; the earlier LOSO sweep retains the 31-sample hop.
 
-\begin{table}[tbp]
+\begin{widetable}
 \centering\small
 \caption{Common-holdout metrics for 435 trials from 11 subjects. Accuracy, macro $F_1$, macro ROC area, Brier and calibration error are trial-pooled; balanced accuracy averages subjects.}
 \label{tab:holdout}
@@ -12,28 +12,32 @@ Method & {Accuracy} & {Bal. acc.} & {Macro $F_1$} & {Macro ROC} & {Brier} & {ECE
 \tableinput{holdout-table.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{widetable}
 
-The temporal CNN's pooled accuracy of 0.713 was below the 0.749 obtained by assigning every trial to rest. It predicted no right-hand trials. Among these four decoders, EEGNet gave the highest mean subject balanced accuracy (0.374) and macro $F_1$ (0.351). Macro ROC areas lay between 0.509 and 0.536, indicating limited ranking performance across cues even before a hard command threshold. Figure~\ref{fig:holdoutmatrix} gives the actual class counts; Figure~\ref{fig:reliability} shows the confidence tradeoff and calibration. The curves report trial classification rather than the first-command rule of the Simulink replay.
+The temporal CNN's pooled accuracy of 0.713 was below the 0.749 obtained by assigning every trial to rest. It predicted no right-hand trials. Among these four decoders, EEGNet gave the highest mean subject balanced accuracy (0.374) and macro $F_1$ (0.351). Macro ROC areas lay between 0.509 and 0.536, indicating limited ranking performance across cues even before a hard command threshold. \ifdefined\JournalLayout\else Figures~\ref{fig:holdoutmatrix} and \ref{fig:reliability} show cue-level counts, calibration and coverage. The curves summarize trial-level predictions.\fi
 
-\begin{figure}[tbp]
+\ifdefined\JournalLayout\else
+\begin{widefigure}
 \centering\includegraphics[width=.79\linewidth]{eeg_holdout_confusion.pdf}
 \caption{Confusion matrices for the common subject holdout. Each cell shows the percentage within the recorded cue and the count in a common 0--100\% sequential blue scale.}
 \label{fig:holdoutmatrix}
-\end{figure}
+\end{widefigure}
+\fi
 
-\begin{figure}[tbp]
+\ifdefined\JournalLayout\else
+\begin{widefigure}
 \centering\includegraphics[width=.98\linewidth]{eeg_confidence.pdf}
 \caption{Top-label reliability and confidence rejection on held-out trials. Reliability marker size reflects the number of trials in each bin. The diagonal indicates agreement between confidence and empirical accuracy. Coverage is the fraction admitted by a threshold. Points with no accepted trials have no conditional error.}
 \label{fig:reliability}
-\end{figure}
+\end{widefigure}
+\fi
 
 \input{validation-revision}
 
 \subsection{Paired control and replay outcomes}
 At the highest tested assigned dimension, the shared controller reduced mean tracking RMSE by 0.0172 versus direct control within the same eight target draws, with a paired percentile interval of $[-0.0182,-0.0160]$. All strategies met the terminal criterion in these eight runs. The sequential strategy had greater tracking error over the full interval but lower median terminal error than the direct strategy, illustrating sensitivity to the time at which error is measured. Table~\ref{tab:paired} includes dispersion and paired differences. Across the separate 24-seed residual-policy test, mean terminal errors rose by 0.0233 for TD3 and 0.0058 for SAC relative to the reference-only controller. Gains on individual draws occurred in 2 and 3 seeds, respectively.
 
-\begin{table}[tbp]
+\begin{widetable}
 \centering\small
 \caption{Matched dimension-11 Simulink runs. The error units are normalized. The last column is the mean within-draw difference relative to direct control with its 95\% paired-bootstrap interval.}
 \label{tab:paired}
@@ -44,11 +48,11 @@ Strategy & {Mean track} & {Track SD} & {Median end} & Success & Paired differenc
 \tableinput{tracking-table.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{widetable}
 
 Lowering the replay threshold from 0.70 to 0.40 increased the fraction of correctly oriented first hand commands to 13.8\%. It also admitted 9.2\% opposite-direction hand commands and activated 27.0\% of protocol rest trials. Those rates use different cue strata. Intermediate thresholds yielded few commands (Table~\ref{tab:replayoperating} and Fig.~\ref{fig:replaysweep}).
 
-\begin{table}[tbp]
+\begin{widetable}
 \centering\small
 \caption{First-command sensitivity for 109 held-out hand trials and 326 rest trials. Entries are percentages within each cue stratum.}
 \label{tab:replayoperating}
@@ -59,7 +63,7 @@ Lowering the replay threshold from 0.70 to 0.40 increased the fraction of correc
 \tableinput{replay-operating-table.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{widetable}
 \begin{figure}[tbp]
 \centering\input{graphics/replay_plot}
 \caption{Trial-level sensitivity of the first-command supervisor during offline EEG replay. The threshold sweep is descriptive and does not select a deployment operating point.}
@@ -67,26 +71,30 @@ Lowering the replay threshold from 0.70 to 0.40 increased the fraction of correc
 \end{figure}
 
 \subsection{Mesh-equipped assembly and prescribed Simscape motion}
-We registered \MeshSourceParts{} open CAD parts to visual frames on the nominal arm and hand. A fixed signed axis permutation and per-group affine fit brought the parts into the corresponding surrogate link envelopes. Clamshell parts within a group shared the same fit. The visual meshes were reduced from \num{\MeshOriginalTriangles} source triangles to \num{\MeshTriangles} triangles. The independently supplied URDF asset uses relative STL paths. Nominal inertia and collision primitives remained identical to the first arm description. Figure~\ref{fig:assemblyrender} gives one arm pose and two hand close-ups; the exploded view is included in the preprint.
+We registered \MeshSourceParts{} open CAD parts to visual frames on the nominal arm and hand. A fixed signed axis permutation and per-group affine fit brought the parts into the corresponding surrogate link envelopes. Clamshell parts within a group shared the same fit. The visual meshes were reduced from \num{\MeshOriginalTriangles} source triangles to \num{\MeshTriangles} triangles. The independently supplied URDF asset uses relative STL paths. Nominal inertia and collision primitives remained identical to the first arm description. \ifdefined\JournalLayout\else Figure~\ref{fig:assemblyrender} gives one arm pose and two hand close-ups. The preprint appendix includes an exploded view.\fi
 
-\begin{figure}[tbp]
+\ifdefined\JournalLayout\else
+\begin{widefigure}
 \centering\includegraphics[width=.96\linewidth]{assembly_render.png}
 \caption{Registered CAD visual meshes shown in the surrogate joint frames. A shows the neutral arm; B and C show open and closed poses. Source surfaces are from Morales and Hanson Robotics \cite{morales}, adapted under CC BY-SA 4.0. Registration is for model visualization.}
 \label{fig:assemblyrender}
-\end{figure}
+\end{widefigure}
+\fi
 
-The mesh-equipped model simulated a five-second reach, close, hold and return sequence. The 16 measured trajectories obeyed the imposed coupling with maximum native-coordinate residual \MaxCouplingError{}. The shoulder translation averaged 0.169\,mm RMS deviation from the unfiltered command, with a peak modeled actuation force of 19.5\,N. Shoulder pitch required a peak modeled joint torque of 4.51\,N\,m. These values reflect nominal inertias, gravity and converter filtering under prescribed motion. Figure~\ref{fig:assemblymotion} and Table~\ref{tab:efforts} report selected traces and loads. Grasps, tendon transmission and actuator performance remain outside this prescribed-motion experiment.
+The mesh-equipped model simulated a five-second reach, close, hold and return sequence. The 16 measured trajectories obeyed the imposed coupling with maximum native-coordinate residual \MaxCouplingError{}. The shoulder translation averaged 0.169\,mm RMS deviation from the unfiltered command, with a peak modeled actuation force of 19.5\,N. Shoulder pitch required a peak modeled joint torque of 4.51\,N\,m. These values reflect nominal inertias, gravity and converter filtering under prescribed motion. \ifdefined\JournalLayout\else Figure~\ref{fig:assemblymotion} reports joint traces.\fi{} Table~\ref{tab:efforts} gives selected loads. Grasps, tendon transmission and actuator performance remain outside this prescribed-motion experiment.
 
-\begin{figure}[tbp]
+\ifdefined\JournalLayout\else
+\begin{widefigure}
 \centering\includegraphics[width=.97\linewidth]{assembly_motion.pdf}
 \caption{Simscape Multibody prescribed-motion experiment. Dotted trajectories in the upper-left panel are unfiltered joint references. Solid traces show sensed joint motion and computed generalized effort. Vertical lines delimit motion phases.}
 \label{fig:assemblymotion}
-\end{figure}
+\end{widefigure}
+\fi
 
 Figure~\ref{fig:movementsequence} relates the recorded joint trajectories to the pose of the arm and hand at five instants.
 \input{movement-sequence}
 
-\begin{table}[tbp]
+\begin{widetable}
 \centering\small
 \caption{Selected loads in the prescribed-motion Simscape model. RMS effort uses the same units as peak effort. Work is the time integral of absolute joint power.}
 \label{tab:efforts}
@@ -97,18 +105,11 @@ Joint & Position RMSE & {Effort RMS} & Peak effort & Work (J)\\
 \tableinput{assembly-effort-table.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{widetable}
 
-\subsection{Offline deployment}
-The package contains a static ARM64 executable, model coefficients, settings and fixtures. Its spectral command classifies one recorded or synthetic EEG file. Its replay command applies the supervisor to previously assembled control frames. The source checkout executes and tests each entry point independently. Numerical fixture parity was verified on x86-64 and under ARM64 QEMU. Table~\ref{tab:deployment} reports process-level measurements. The emulator contributes to wall time and peak RSS. These samples do not estimate continuous-stream latency, power or thermal behavior on a Raspberry Pi.
+\input{deployment-method}
 
-\begin{figure}[tbp]
-\centering\resizebox{.98\linewidth}{!}{\input{graphics/deployment}}
-\caption{Build and verification workflow for the static ARM64 package, with the two independent offline executable modes. The executable writes scores or command logs and has no actuator transport.}
-\label{fig:deployment}
-\end{figure}
-
-\begin{table}[tbp]
+\begin{widetable}
 \centering\small
 \caption{Local process measurements. Replay evaluates 23 fixture frames in one invocation. Time is elapsed wall time per process; RSS is peak resident memory of each process. ARM64 QEMU values include emulator overhead.}
 \label{tab:deployment}
@@ -119,4 +120,4 @@ Backend & Workload & Runs & {Median ms} & {P95 ms} & Median KiB & Peak KiB\\
 \tableinput{deployment-table.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{widetable}

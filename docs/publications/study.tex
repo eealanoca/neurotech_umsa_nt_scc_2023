@@ -3,11 +3,11 @@ Scalp electroencephalography (EEG) provides a non-invasive route from motor inte
 
 The NeuroTech UMSA neuroprosthesis concept was developed for the 2023 NeuroTechX Student Club Competition \cite{ntx}. The present reconstruction tests three questions. First, how well do a few reproducible EEG baselines transfer between subjects in a public MI dataset? Second, how do assigned control dimension and shared control affect tracking in a surrogate arm? Third, can a supervisor restrict command updates when intent is uncertain or inputs are stale? The robot model and decoder experiments are connected by held-out probability replay.
 
-\begin{figure}[tbp]
+\begin{widefigure}
 \centering\resizebox{.98\linewidth}{!}{\input{graphics/system}}
 \caption{Experimental architecture. Held-out EEG probabilities enter the shared supervisor in an offline replay. The prescribed Simscape trajectory is a separate mechanics experiment.}
 \label{fig:system}
-\end{figure}
+\end{widefigure}
 \section{Materials and methods}
 \subsection{EEG data and audit}
 MILimbEEG version 2 contains recordings from 60 volunteers acquired with the OpenBCI Cyton plus Daisy at 125\,Hz \cite{asanzaData,asanzaPaper}. Acquisition conditioning was reported as a 5--50\,Hz band-pass and 60\,Hz notch. The channel slots were checked against the archive's numeric header and mapped using the published montage, in order, FC5, F3, Fz, F4, FC6, FC1, FC2, Cz, T7, CP5, C3, CP1, CP2, C4, CP6 and T8. Files contained 500 samples in microvolts. The first data field of the archived CSVs is a sample index, which was verified before the 16 voltage columns were loaded.
@@ -31,13 +31,15 @@ The public Hanson Robotics design describes seven arm degrees of freedom, includ
 \end{equation}
 Feasible bounds on each driver were obtained by intersecting the bounds implied by its dependent joints. The reusable URDF includes standard mimic tags. The Robotics System Toolbox analysis imported the uncoupled tree and applied the same map explicitly. The Simscape Multibody import preserves the nominal free-joint tree for body-level model inspection. Primitive overlap checks and sphere intersections are geometric queries. No calibrated grasp-contact dynamics were used in the tracking experiment.
 
-Forward kinematics evaluated the palm frame. A central difference of $10^{-6}$ checked the translational Jacobian in driver coordinates. An inverse kinematics target was generated from an admissible configuration. Inverse dynamics produced generalized forces from a prescribed velocity and acceleration, and forward dynamics recovered the acceleration from those forces. A separate workspace diagnostic sampled 96 uniformly distributed driver vectors. Self-intersection tests skipped directly connected parts and overlapping boxes inside the nominal shoulder housing. Figure~\ref{fig:workspace} shows the resulting geometric sample.
+Forward kinematics evaluated the palm frame. A central difference of $10^{-6}$ checked the translational Jacobian in driver coordinates. An inverse kinematics target was generated from an admissible configuration. Inverse dynamics produced generalized forces from a prescribed velocity and acceleration, and forward dynamics recovered the acceleration from those forces. A separate workspace diagnostic sampled 96 uniformly distributed driver vectors. Self-intersection tests skipped directly connected parts and overlapping boxes inside the nominal shoulder housing. \ifdefined\JournalLayout\else Figure~\ref{fig:workspace} shows the resulting geometric sample.\fi
+\ifdefined\JournalLayout\else
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.66\linewidth]{urdf_workspace.png}
 \caption{Nominal URDF arm and hand with the sampled palm positions. Coordinates are metres in the fixed base frame. The primitives are engineering approximations.}
 \label{fig:workspace}
 \end{figure}
+\fi
 
 \subsection{Simulink tracking and independent supervision}
 The discrete Simulink bench used period $T_s=0.05$\,s and a first-order position servo with time constant $\tau=0.22$\,s. The normalized position $\mathbf{x}$ followed the accepted request $\mathbf{r}$:
@@ -57,9 +59,10 @@ Separately, the Simulink bench replayed held-out EEGNet probabilities in their o
 
 \section{Results}
 \subsection{EEG data and decoding}
-The archive contained \AuditTrials{} EEG trial CSV files and one annotation CSV. The manifest identified \AuditSubjects{} participants, \DuplicatePairs{} confirmed cross-subject file pairs and \AuditEligible{} trials eligible after screening. Of these, \AuditPrimary{} MI trials had one of the three main labels. Table~\ref{tab:eeg} reports prespecified two-second results across all three classical protocols and the independent neural holdout. Figure~\ref{fig:eeg} shows the LOSO window sweep. Chance is 0.50 for two balanced labels and $1/3$ for three. At two seconds, the LOSO intervals for both classical models included chance in both tasks. The neural holdout contained 435 trials from 11 subjects. EEGNet and the temporal network achieved subject mean balanced accuracies of \EEGNetBA{} and \TemporalBA{}, respectively. Both intervals included chance. The temporal network attained a pooled accuracy of \TemporalAccuracy{} while producing zero predicted right-hand trials, illustrating how pooled accuracy can hide poor cue discrimination in this imbalanced dataset.
+The archive contained \AuditTrials{} EEG trial CSV files and one annotation CSV. The manifest identified \AuditSubjects{} participants, \DuplicatePairs{} confirmed cross-subject file pairs and \AuditEligible{} trials eligible after screening. Of these, \AuditPrimary{} MI trials had one of the three main labels. \ifdefined\JournalLayout For three classes at two seconds, the two classical models scored 0.340 and 0.343 under LOSO, 0.330 and 0.331 with subject-disjoint folds, and 0.396 and 0.361 within participants, respectively. \else Table~\ref{tab:eeg} gives the two-second results and Fig.~\ref{fig:eeg} shows the LOSO window sweep. \fi Chance is 0.50 for two balanced labels and $1/3$ for three. At two seconds, the LOSO intervals for both classical models included chance in both tasks. The neural holdout contained 435 trials from 11 subjects. EEGNet and the temporal network achieved subject mean balanced accuracies of \EEGNetBA{} and \TemporalBA{}, respectively. Both intervals included chance. The temporal network attained a pooled accuracy of \TemporalAccuracy{} while producing zero predicted right-hand trials, illustrating how pooled accuracy can hide poor cue discrimination in this imbalanced dataset.
 
-\begin{table}[tbp]
+\ifdefined\JournalLayout\else
+\begin{widetable}
 \centering
 \caption{Subject mean balanced accuracy at a two-second window. Classical estimates use separate validation protocols; the neural holdout uses different training and test membership.}
 \label{tab:eeg}
@@ -71,19 +74,22 @@ Method & Protocol & Labels & Subjects & Mean [95\% interval]\\
 \tableinput{eeg-table.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{widetable}
+\fi
 
+\ifdefined\JournalLayout\else
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.86\linewidth]{eeg_baseline.pdf}
 \caption{Three-class leave-one-subject-out balanced accuracy by completed window length. Bars show subject bootstrap percentile intervals. Trial decisions combine completed windows, so the plotted values do not measure online decision latency.}
 \label{fig:eeg}
 \end{figure}
+\fi
 
 \subsection{Surrogate validation and control simulation}
 The imported robot had 16 joint variables and an actuation rank of 11. The palm Jacobian residual was \JacobianResidual{}, the inverse kinematics transform residual was \IKResidual{}, and the inverse-to-forward dynamics acceleration residual was \DynamicsResidual{} in Euclidean norm. The nominal object intersected the primitive geometry in \ObjectOverlaps{} of 96 sampled poses. Self-overlap remained in \SelfOverlaps{} sampled configurations after excluding designed housing overlaps. These fixed-geometry tests are sensitive to the assumed primitives and object placement.
 
-No blocked interval changed the accepted request across \ControlRollouts{} Simulink rollouts. Figure~\ref{fig:control} shows the dependence on assigned dimension. At $d=11$, tracking RMSE for the direct, sequential, synergy and shared strategies was \ControlDirectEleven{}, \ControlSequentialEleven{}, \ControlSynergyEleven{} and \ControlSharedEleven{}, respectively. The shared strategy's planner had access to the assigned target. The supervisor trace in Fig.~\ref{fig:trace} illustrates hold and recovery with the model's interlocks.
+No blocked interval changed the accepted request across \ControlRollouts{} Simulink rollouts. Figure~\ref{fig:control} shows the dependence on assigned dimension. At $d=11$, tracking RMSE for the direct, sequential, synergy and shared strategies was \ControlDirectEleven{}, \ControlSequentialEleven{}, \ControlSynergyEleven{} and \ControlSharedEleven{}, respectively. The shared strategy's planner had access to the assigned target. \ifdefined\JournalLayout\else The supervisor trace in Fig.~\ref{fig:trace} illustrates hold and recovery with the model's interlocks.\fi
 
 \begin{figure}[tbp]
 \centering
@@ -91,12 +97,14 @@ No blocked interval changed the accepted request across \ControlRollouts{} Simul
 \caption{Simulink tracking error across assigned dimensions and control strategies (eight replicates per point). Bars represent one standard deviation between scenarios. The shared strategy uses additional planner information.}
 \label{fig:control}
 \end{figure}
+\ifdefined\JournalLayout\else
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.86\linewidth]{supervisor_trace.pdf}
 \caption{Example simulated request and plant trajectory for one coordinate with the shared strategy at dimension three. Shaded intervals mark stale input, poor signal quality, no-action intent and the emergency stop in that order.}
 \label{fig:trace}
 \end{figure}
+\fi
 
 On 24 paired held-out simulated environments, TD3 and SAC yielded mean terminal RMSE values of \TDThree{} and \SACRMSE{}, versus \TDReference{} for the reference-only policy. All three policies met the reduced environment's terminal success criterion in all 24 episodes. Mean returns were \TDThreeReturn{}, \SACReturn{} and \TDReferenceReturn{}, respectively. Neither learned policy improved tracking over the reference-only controller on these tasks.
 
@@ -132,7 +140,7 @@ The reconstruction provides a reproducible path from audited motor-imagery trial
 This reconstruction used previously published, de-identified EEG recordings and computer simulation. No new human recordings were collected. The originating investigators report the consent and ethics procedures for MILimbEEG \cite{asanzaPaper}. The recordings are available from Mendeley Data \cite{asanzaData} and PhysioNet \cite{eegmmidb}. The source mechanical model is available from Hanson Robotics \cite{morales}. This manuscript accompanies scripts, an auditable manifest, aggregate results, and a compact URDF within the project.
 
 \section*{Acknowledgements and correspondence}
-The project originated within NeuroTech UMSA at Universidad Mayor de San Andr\'es. Club correspondence uses \href{mailto:neurotech.umsa@gmail.com}{neurotech.umsa@gmail.com}. Public links from the club's \href{https://github.com/neurotech-umsa}{GitHub profile} include \href{https://www.facebook.com/NeuroTechUMSA}{Facebook}, \href{https://twitter.com/NeurotechU29090}{Twitter}, \href{https://www.instagram.com/neurotechumsa/}{Instagram} and \href{https://www.tiktok.com/@neurotechumsa}{TikTok}. We acknowledge the developers of MILimbEEG and EEGMMIDB and Gerardo Morales for the openly available inputs.
+Correspondence for NeuroTech UMSA goes to \href{mailto:neurotech.umsa@gmail.com}{neurotech.umsa@gmail.com}. The club's \href{https://github.com/neurotech-umsa}{GitHub profile} links to \href{https://www.facebook.com/NeuroTechUMSA}{Facebook}, \href{https://twitter.com/NeurotechU29090}{Twitter}, \href{https://www.instagram.com/neurotechumsa/}{Instagram} and \href{https://www.tiktok.com/@neurotechumsa}{TikTok}. We acknowledge the developers of MILimbEEG and EEGMMIDB and Gerardo Morales for the openly available inputs.
 
 \section*{Declarations}
 Individual authorship, contributor roles, funding and competing-interest declarations are subject to confirmation by the project team before submission.

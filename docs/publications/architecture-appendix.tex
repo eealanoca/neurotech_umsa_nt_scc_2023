@@ -1,0 +1,60 @@
+\section{Decoder and residual-policy architecture}
+\label{app:architectures}
+
+\subsection{Window-level neural computation}
+Both neural classifiers take a single $16\times250$ window after electrode-wise mean removal and standardization using training-window statistics. At the 125\,Hz sample rate, starts at samples 1, 126 and 251 give three overlapping windows. Their end times are 2, 3 and 4\,s within a complete trial. Let $S$ be the window softmax output. The trial score is the mean of the three $S$ vectors. The window-level Simulink replay receives each vector at its own completion time.
+
+In EEGNet, temporal convolutions are shared across electrodes. Eight length-32 kernels produce eight temporal maps for every input electrode. A grouped $16\times1$ convolution then combines all electrodes, with two spatial filters per temporal map. The spatial stage applies batch normalization and ELU before average pooling of width and stride 4, giving a $1\times62\times16$ representation. Separable temporal processing applies a length-16 depthwise filter to each map and a $1\times1$ convolution to mix across maps. A second normalization and ELU precede average pooling of width and stride 8. Two dropout layers of probability 0.30 follow the pooling stages during training. At inference the final $1\times7\times16$ representation supplies 112 values to the affine class head.
+
+The dilated temporal CNN first learns 12 full-montage spatial projections. Three length-9 convolutions use dilations 1, 4 and 8, with same padding and ReLU after each convolution. Batch normalization follows the spatial projection and the first two temporal convolutions. All intermediate maps retain 250 temporal positions. The layerwise receptive fields are 9, 41 and 105 samples. Global averaging yields a vector of 12 features. Training applies dropout of probability 0.25 to this vector. Figure~\ref{fig:decoderarchitectures} traces the tensors and outputs in both classifiers. Table~\ref{tab:decoderparams} summarizes their parameter counts.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Trainable parameter counts by operator family. Convolutions and class heads include weights and biases. Batch normalization includes learned scales and offsets. The shallow CNN uses the validation-selected width of 31 samples.}
+\label{tab:decoderparams}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Operator family & EEGNet & Temporal CNN & Shallow CNN\\
+\midrule
+Convolutions & 1,080 & 4,128 & 1,162\\
+Batch normalization & 80 & 72 & 20\\
+Affine class head & 339 & 39 & 273\\
+\midrule
+Total & 1,499 & 4,239 & 1,455\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Trial-level feature transformations}
+The left-hand imagery, right-hand imagery and rest probabilities in Fig.~\ref{fig:finalistarchitectures} require one complete 500-sample trial. Each family selected settings by mean participant balanced accuracy on the validation subjects. The waveform and kernel searches used macro ROC area and validation log loss as tie-breakers. The shallow search recorded the same validation criteria. The following operations give the locked inference paths.
+
+\paragraph{Signed-waveform LDA}
+Let $r[n]$ be the median across the 16 electrodes at sample $n$. The input comprises the 16 differences $x_c[n]-r[n]$ and the reference $r[n]$ itself. Each trace is centered by its temporal median, divided by 1.4826 times its median absolute deviation with a floor of \SI{0.1}{\micro\volt}, and clipped to $[-8,8]$. Ten successive bin means of 50 samples give 170 signed features. The LDA standardizes these features using training statistics and estimates the three class means with equal prior probabilities. For feature dimension $d=170$ and the mean of the three within-class covariance matrices $S$, the regularized metric is
+\[
+  S_{\lambda}=(1-\lambda)S+
+  \left(\lambda\frac{\operatorname{tr} S}{d}+10^{-6}\right)I,
+  \qquad \lambda=0.25 .
+\]
+The three discriminants are divided by a scalar dispersion estimated from the class-centered training scores, followed by softmax. The exported model stores the feature means and scales, a $170\times3$ weight matrix, three biases, and the logit scale. Validation and test evaluation use imagery trials. Training also used execution-protocol recordings from the training participants.
+
+\paragraph{Frozen embedding and kernel ridge}
+Let $h_i\in\mathbb R^{112}$ be the pooled EEGNet activation at window $i$. The feature vector concatenates $\tfrac13(h_1+h_2+h_3)$ and $h_3-h_1$. Each feature uses training-median centering, median absolute deviation scaling and clipping to $[-5,5]$. The selected model compares the 224 values with the training features through $K_{ij}=\exp[-\|z_i-z_j\|^2/(2d)]$, with $d=224$. With $n$ training trials, class indicators $Y$, and weights $w_i$ that give equal total weight to each observed subject--class group, the dual coefficients satisfy
+\[
+  \bigl(K+n\lambda\,\operatorname{diag}(1/w_i)\bigr)\alpha=Y,
+  \qquad \lambda=0.05 .
+\]
+A new trial uses its kernel vector $k$ against all training trials. The class score vector is $4k^{\mathsf T}\alpha$ before temperature scaling. The implementation applies $T=5$ in log-probability space and normalizes again. The frozen encoder contributes the pooled representation only. The separate EEGNet probability branch has mixing weight zero in the selected configuration.
+
+\paragraph{Shallow log-power CNN}
+Temporal stride two yields 250 positions and six maps over the original 16-electrode montage. A spatial convolution with ten full-montage filters produces ten one-dimensional sequences. After batch normalization, let $a_m[j]$ denote the activation of map $m$ at position $j$. The nine output positions per map are
+\[
+  v_m[b]=\log\!\left(10^{-5}
+    +\frac{1}{50}\sum_{j=25b+1}^{25b+50}a_m[j]^2\right),
+    \qquad b=0,\ldots,8.
+\]
+The $1\times9\times10$ tensor is flattened to 90 inputs for the three-class head. Dropout 0.35 follows the log transform during training. The selected checkpoint uses one original-montage pass.
+
+\subsection{Residual actors and critic branches}
+The policy networks in Fig.~\ref{fig:policy} operate on 14 values ordered as three positions, three velocities, three cue probabilities, peak probability, three reference coordinates and one quality bit. Each policy has its own two-layer ReLU trunk with 32 units per layer. The TD3 actor uses one three-output affine head followed by tanh. The SAC actor uses separate three-output heads for means and positive standard deviations, with the latter transformed by $\operatorname{softplus}(x)=\log(1+e^x)$. The evaluation script disables exploration and uses the Toolbox policy action under the same 24 simulated seeds as the zero-residual baseline.
+
+Each of the two critics per method projects the observation and the three-coordinate action into separate 32-element vectors. The concatenated vector has 64 entries. A ReLU and a 32-unit ReLU layer precede the scalar value output. The TD3 and SAC actors contain 1,635 and 1,734 trainable values, respectively. Each critic contains 2,721. The policies were evaluated in the reduced three-coordinate simulation. Model inventory rows in \texttt{results/network\_layer\_inventory.csv} give the inspected operators, input connections, output shapes and parameter counts for the saved EEGNet, temporal CNN, actors and critics.

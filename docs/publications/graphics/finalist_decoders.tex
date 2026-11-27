@@ -1,25 +1,103 @@
-% Dimensions follow MATLAB's electrode x sample x feature-map order.
-\begin{tikzpicture}[x=1cm,y=1cm,
-  stage/.style={npbox,text width=39mm,minimum height=15mm,inner sep=2.5pt,align=center},
-  feature/.style={stage,draw=npteal!75,fill=npteal!4},
-  head/.style={stage,draw=nprust!75,fill=nprust!4},
-  branch/.style={nphead,inner sep=0pt,font=\small\bfseries}]
-\node[branch] at (-2.05,1.09) {A\enspace Signed-waveform LDA};
-\node[stage] (wa) at (0,0) {$16\times500$ full trial\\Subtract spatial median,\\retain median as channel 17};
-\node[feature] (wb) at (4.66,0) {Robust scaling per channel\\Ten signed 50-sample means\\$17\times10\to170$ features};
-\node[head] (wc) at (9.32,0) {Shrinkage LDA, $\lambda=0.25$\\Scale three discriminants by\\training SD, then softmax};
-\draw[npedge] (wa)--(wb);
-\draw[npedge] (wb)--(wc);
-\node[branch] at (-2.05,-1.40) {B\enspace Frozen EEGNet and kernel ridge};
-\node[stage] (ka) at (0,-2.49) {Three $16\times250$ windows\\Frozen EEGNet, hop 125\\pooling output $1\times7\times16$};
-\node[feature] (kb) at (4.66,-2.49) {112 activations per window\\Concatenate temporal mean\\and last minus first ($224$)};
-\node[head] (kc) at (9.32,-2.49) {Gaussian kernel ridge\\Three direct scores, $\lambda=0.05$\\Temperature scaling, $T=5$};
-\draw[npedge] (ka)--(kb);
-\draw[npedge] (kb)--(kc);
-\node[branch] at (-2.05,-3.89) {C\enspace Shallow log-power CNN};
-\node[stage] (sa) at (0,-4.98) {$16\times500$ full trial\\Six $1\times31$ temporal filters\\Stride 2, $16\times250\times6$};
-\node[feature] (sb) at (4.66,-4.98) {Ten spatial filters $16\times1$\\Batch normalization, square\\Mean pool $1\times50$, stride 25};
-\node[head] (sc) at (9.32,-4.98) {$1\times9\times10$ log powers\\Dropout 0.35 during training\\Dense $90\to3$ then softmax};
-\draw[npedge] (sa)--(sb);
-\draw[npedge] (sb)--(sc);
+\begingroup
+\input{graphics/network_glyphs}
+\begin{tikzpicture}[tensor drawing]
+\path[use as bounding box] (-.30,1.47) rectangle (14.94,-8.30);
+
+\node[architecture heading] at (-.22,1.36) {A\quad Signed-waveform LDA};
+\node[architecture note] at (14.78,1.36) {Completed 4 s epoch};
+\draw[npblue!28,line width=.47pt] (-.22,1.13) -- (14.78,1.13);
+\npEpoch{.79}{0}{$t$}
+\npTensor{3.65}{0}{1.51}{.68}{.01}{npblue}
+\npTensor{6.52}{0}{1.08}{.69}{.02}{npteal}
+\begin{scope}[shift={(9.67,0)}]
+  \foreach \step/\z in {.30/$g_L$,0/$g_R$,-.30/$g_0$}{
+    \draw[npslate] (-.68,\step) -- (-.32,\step);
+    \filldraw[nprust!75!black,fill=nprust!14] (-.15,\step) circle[radius=.08];
+    \node[anchor=west,font=\footnotesize,inner sep=0pt] at (.08,\step) {\z};
+  }
+\end{scope}
+\npClasses{13.69}{0}
+\foreach \start/\stop in {1.69/2.79,4.52/5.84,7.22/8.81,10.40/13.04}{
+  \draw[layer edge] (\start,0) -- (\stop,0);
+}
+\foreach \x/\dims/\name/\detail in {
+  .79/$16\times500$/EEG/{125 Hz},
+  3.65/$17\times500$/{Median reference}/{\shortstack{16 contrasts + median\\Robust scaling}},
+  6.52/$17\times10$/{Signed means}/{50 samples per bin},
+  9.67/$170\to3$/{Shrinkage LDA}/{\(\lambda=0.25\)},
+  13.69/\(\mathbb R^3\)/Probabilities/{Scale, then softmax}
+}{
+  \node[tensor shape] at (\x,.68) {\dims};
+  \node[stage label] at (\x,-.73) {\name};
+  \node[operation label] at (\x,-1.03) {\detail};
+}
+
+\begin{scope}[yshift=-3.30cm]
+\node[architecture heading] at (-.22,1.36) {B\quad Frozen EEGNet and Gaussian kernel ridge};
+\node[architecture note] at (14.78,1.36) {Completed 4 s epoch};
+\draw[npblue!28,line width=.47pt] (-.22,1.13) -- (14.78,1.13);
+\begin{scope}[shift={(.79,0)}]
+  \foreach \j in {0,1,2}{
+    \draw[npblue,line width=.60pt] ({-.80+.35*\j},{.31-.30*\j}) --
+         ++(.83,0);
+    \fill[npblue] ({.03+.35*\j},{.31-.30*\j}) circle[radius=.032];
+    \node[anchor=west,font=\scriptsize,inner sep=0pt]
+      at ({.12+.35*\j},{.31-.30*\j}) {\the\numexpr2+\j\relax\,s};
+  }
+\end{scope}
+\npTensor{3.65}{0}{.88}{.29}{.85}{npblue}
+\begin{scope}[shift={(6.52,0)}]
+  \filldraw[npteal!75!black,fill=npteal!13] (-.89,-.28) rectangle (.89,.28);
+  \fill[npblue!13] (0,-.28) rectangle (.89,.28);
+  \draw[npteal!75!black] (0,-.28) rectangle (.89,.28);
+  \node[font=\footnotesize] at (-.47,0) {\(\bar h\)};
+  \node[font=\footnotesize] at (.45,0) {\(h_3-h_1\)};
+\end{scope}
+\begin{scope}[shift={(9.67,0)}]
+  \draw[npslate!75,line width=.35pt] (-.76,-.3) -- (.76,-.3);
+  \draw[nprust,line width=.85pt] plot[domain=-.75:.75,samples=27]
+     (\x,{.64*exp(-7*\x*\x)-.30});
+\end{scope}
+\npClasses{13.69}{0}
+\foreach \start/\stop in {1.87/3.06,4.54/5.61,7.51/8.79,10.55/13.05}{
+  \draw[layer edge] (\start,0) -- (\stop,0);
+}
+\foreach \x/\dims/\name/\detail in {
+  .79/$3\times(16\times250)$/{Window ends}/{Hop 1 s},
+  3.65/$3\times112$/{EEGNet pooling}/{\shortstack{Fixed encoder\\per window}},
+  6.52/$224$/Aggregation/{\shortstack{Temporal mean\\and change}},
+  9.67/$224\to3$/{Kernel ridge}/{\shortstack{Gaussian similarity\\\(\lambda=0.05\)}},
+  13.69/\(\mathbb R^3\)/Probabilities/{Softmax at \(T=5\)}
+}{
+  \node[tensor shape] at (\x,.68) {\dims};
+  \node[stage label] at (\x,-.73) {\name};
+  \node[operation label] at (\x,-1.03) {\detail};
+}
+\end{scope}
+
+\begin{scope}[yshift=-6.60cm]
+\node[architecture heading] at (-.22,1.36) {C\quad Shallow log-power CNN};
+\node[architecture note] at (14.78,1.36) {Completed 4 s epoch};
+\draw[npblue!28,line width=.47pt] (-.22,1.13) -- (14.78,1.13);
+\npEpoch{.79}{0}{$t$}
+\npTensor{3.65}{0}{1.32}{.68}{.70}{npblue}
+\npTensor{6.49}{0}{1.27}{.24}{.88}{npblue}
+\npTensor{9.64}{0}{.82}{.24}{.88}{npteal}
+\npClasses{13.69}{0}
+\foreach \start/\stop in {1.69/2.84,4.74/5.70,7.59/9.09,10.50/13.05}{
+  \draw[layer edge] (\start,0) -- (\stop,0);
+}
+\foreach \x/\dims/\name/\detail in {
+  .79/$16\times500\times1$/EEG/{Original montage},
+  3.65/$16\times250\times6$/Temporal/{\(1\times31\), stride 2},
+  6.49/$1\times250\times10$/Spatial/{\(16\times1\), BN, square},
+  9.64/$1\times9\times10$/{Log-power pooling}/{\shortstack{Mean pool 50, stride 25\\\(\log(v+10^{-5})\)}},
+  13.69/\(\mathbb R^3\)/Probabilities/{\(90\to3\), softmax}
+}{
+  \node[tensor shape] at (\x,.68) {\dims};
+  \node[stage label] at (\x,-.73) {\name};
+  \node[operation label] at (\x,-1.03) {\detail};
+}
+\end{scope}
 \end{tikzpicture}
+\endgroup

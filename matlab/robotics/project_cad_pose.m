@@ -1,11 +1,17 @@
 function project_cad_pose(ax,robot,q,links,meshes,palette,reference,angles)
-% Orthographic projection keeps camera direction and panel framing independent.
+%PROJECT_CAD_POSE Render an orthographic view at [azimuth elevation (roll)].
 A = angles(1);
 E = angles(2);
 normal = [sind(A)*cosd(E) -cosd(A)*cosd(E) sind(E)];
 right = cross([0 0 1],normal);
 right = right/norm(right);
 up = cross(normal,right);
+if numel(angles)==3
+    roll = angles(3);
+    horizontal = cosd(roll)*right-sind(roll)*up;
+    up = sind(roll)*right+cosd(roll)*up;
+    right = horizontal;
+end
 camera = [right' up' normal'];
 local = eye(4);
 if ~isempty(reference)

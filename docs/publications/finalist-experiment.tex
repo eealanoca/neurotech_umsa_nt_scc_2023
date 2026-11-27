@@ -1,7 +1,7 @@
 \subsection{Validation-selected three-class decoders}
 We evaluated three additional model families on the published subject split. Model development used 34 training participants and 398 imagery-protocol trials from 11 validation participants. Within each family, mean participant balanced accuracy selected the configuration. We then fixed the primary family by comparing its validation score with those of the other two finalists. All three were scored on the same 435 imagery-protocol trials from the 11 test participants. The earlier EEGNet result on this cohort was already known. This is a paired benchmark revision on a reused cohort.
 
-\paragraph{Trial waveform.}
+\paragraph{Trial waveform}
 The first family preserved the sign and timing of voltage deflections in the four-second recording. At each sample we subtracted the median across electrodes and retained that median as a seventeenth trace. We centered each trace by its temporal median, divided it by its scaled median absolute deviation (floor 0.1\,$\mu$V), and clipped it at eight scaled units. For trace $c$ and bin $b$, the selected representation was
 \[
  z_{cb}=\frac{1}{50}\sum_{t=50(b-1)+1}^{50b}\widetilde x_c[t],
@@ -9,15 +9,15 @@ The first family preserved the sign and timing of voltage deflections in the fou
 \]
 The 170 signed means describe reproducible time-locked structure. The alternative representation used signed differences and log energies of adjacent block means at three time scales. We tested three LDA shrinkages, four posterior mixing weights with the frozen EEGNet and two sources of training trials. One used imagery alone and the other added motor-execution protocol recordings of the same training participants. EEGNet alone provided a reference setting. The winning condition used 1,219 imagery and 1,286 execution protocol recordings, including their respective rest trials, shrinkage 0.25 and the waveform classifier alone. Class priors were equal. Its score scale was the root-mean-square training standard deviation of the three within-trial class-centered discriminants.
 
-\paragraph{Kernel ridge.}
+\paragraph{Kernel ridge}
 For each completed two-second window, the fixed EEGNet yielded 112 pooled activations. The mean over three windows and the last-minus-first difference gave 224 features. An alternative representation used 315 spectral features, including relative band power, temporal changes and lateral differences. We also tested the concatenated representations. The 48 combinations spanned two kernels, two ridge penalties, direct or hierarchical decisions, and two mixing weights with EEGNet. The selected model used only the 224 embedding features, training-median and MAD scaling, a Gaussian kernel $K_{ij}=\exp[-\lVert z_i-z_j\rVert^2/(2d)]$ with $d=224$, and subject--class weights. The direct three-class ridge head used penalty 0.05 and validation temperature 5.
 
-\paragraph{Shallow log-power CNN.}
+\paragraph{Shallow log-power CNN}
 A third model learned band-power-like representations directly from the 500-sample trial, following the square--pool--log construction of Schirrmeister et al.~\cite{schirrmeister2017}. A six-filter temporal convolution with stride two preceded a ten-filter spatial convolution across all electrodes. Squaring, temporal mean pooling and a logarithm produced nine values per filter. A linear head read out the resulting 90 features. Four networks combined kernel widths of 13 or 31 with presence or absence of a hemisphere-reflection augmentation that swapped the hand labels. Each used ten Adam epochs and 456 class-balanced imagery training trials. Their arithmetic probability ensemble provided a fifth validation candidate. The winning network used width 31 and the original montage. Figure~\ref{fig:finalistarchitectures} shows the three fitted pathways.
 
 \input{finalist-architectures}
 
-\begin{table}[tbp]
+\begin{widetable}
 \centering\small
 \caption{Validation and test mean participant balanced accuracy (BA). The change from EEGNet and its 95\% paired percentile interval are in percentage points. Macro $F_1$ and ROC area use pooled test trials.}
 \label{tab:finalistcomparison}
@@ -28,17 +28,17 @@ Model & Val. BA & Test BA & Change [95\% interval] & Macro $F_1$ & ROC area\\
 \tableinput{finalist-table.tex}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{widetable}
 
 The waveform model achieved mean participant balanced accuracy of \PrimaryBA{} against \EEGNetBA{} for EEGNet (Table~\ref{tab:finalistcomparison}). The paired change was \PrimaryDelta{} percentage points (95\% interval \PrimaryLow{} to \PrimaryHigh{}, 4,000 participant resamples). Six of the eleven participants had higher scores with the waveform model, and the paired interval includes zero. Left-cue recall rose from 18/55 to 21/55 and right-cue recall from 10/54 to 21/54. Rest recall fell from 196/326 to 130/326. Macro $F_1$ fell from 0.351 to \PrimaryFOne{}, and log loss rose from 1.067 to 1.315. Figure~\ref{fig:finalistperformance} shows where the class errors and between-participant variability arose.
 
-\begin{figure}[tbp]
-\centering\resizebox{.98\linewidth}{!}{\input{graphics/finalist_performance}}
+\begin{widefigure}
+\centering\resizebox{\ComparisonWidth}{!}{\input{graphics/finalist_performance}}
 \caption{Test performance of the validation-selected waveform LDA. Cell shading and percentages show recall within each recorded cue. The participant panel pairs each score with the original EEGNet score on the same trials.}
 \label{fig:finalistperformance}
-\end{figure}
+\end{widefigure}
 
-\paragraph{Trial-end supervisor replay.}
+\paragraph{Trial-end supervisor replay}
 The waveform model first produces a probability vector after all four seconds have elapsed. We cold-started the saved Simulink supervisor and plant for each held-out trial. Healthy disarmed calibration packets preceded a single armed, fresh update at 4.00\,s. The cue-to-pose mapping, 50-ms period, slew limit and confidence threshold of 0.70 were those of the window-based replay. No intermediate waveform predictions were available. The supervisor authorized the correct pose in 14 of 109 hand trials and the opposite pose in six. It authorized movement in 70 of 326 rest trials (21.5\%). Each authorization permitted one rate-limited request increment. Table~\ref{tab:finalistreplay} gives the complete counts.
 
 \begin{table}[tbp]

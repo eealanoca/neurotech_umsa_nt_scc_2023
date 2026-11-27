@@ -13,5 +13,6 @@ data = read('assembly_motion_timeseries.csv');
 assert(max(abs(data.Time-t))<1e-12);
 plot_assembly_motion(t,data{:,"ref_"+joints.name},data{:,"pos_"+joints.name}, ...
     data{:,"effort_"+joints.name},u,read('assembly_motion_phases.csv'),joints,cfg);
+render_cue_hands();
 evaluate_common_holdout();
 end

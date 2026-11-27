@@ -1,0 +1,21 @@
+\subsection{Offline deployment and hardware interfaces}
+The development host exports the coefficients of a band-power discriminant. A C++17 bench program implements inference and a deterministic command supervisor. The release targets 64-bit Raspberry Pi OS and contains a statically linked AArch64 executable, configuration and reference fixtures. Training, URDF import, dynamic simulation and the three finalist classifiers run on the research host. The target provides two independent offline operations (Fig.~\ref{fig:deployment}).
+
+\begin{widefigure}
+\centering\resizebox{.96\textwidth}{!}{\input{graphics/deployment}}
+\caption{Preparation of the native release (A) and its two file-based operations (B, C). The classifier returns discriminants. Replay consumes frames with an externally supplied confidence and movement intent.}
+\label{fig:deployment}
+\end{widefigure}
+
+\paragraph{EEG classification}
+One invocation reads four seconds of EEG at 125\,Hz. The parser verifies all 16 channel identifiers, the sample count and, for indexed exports, the sample sequence. A peak magnitude above 500\,$\mu$V or a channel standard deviation below 0.05\,$\mu$V rejects the trial. Nine demeaned Hann windows of 250 samples start at offsets $0,31,\ldots,248$. The native routine evaluates the DFT bins in $[8,13)$ and $[13,30)$\,Hz on a 256-point frequency grid. The log of the mean window power gives 32 coordinates, ordered by band and channel. The exported model stores a training mean $m_j$, scale $s_j$, and three weights per feature. It returns
+\[
+ g_k=b_k+\sum_{j=1}^{32}w_{jk}\,(z_j-m_j)/s_j
+\]
+in left, right and rest order. This fit uses all 1,219 eligible imagery training trials. Its three outputs are discriminant scores. Conversion into a confidence and a desired pose would require a separately validated control interface.
+
+\paragraph{Command replay}
+A second invocation reads one 19-field frame per logical 50-ms tick. The previous accepted request, supervisor mode and calibration count persist between rows. A revoked arm signal, a rest intent, or a failed confidence or freshness check disables position updates. The implementation bounds each normalized position increment by $1.8\times0.05=0.09$ per eligible tick. It records the resulting positions and permission for inspection. An emergency input takes priority over a sensor fault. A healthy, disarmed reset is required to clear a latch. Frame processing proceeds at file-read speed.
+
+\paragraph{Executed checks}
+The compressed release is \num{285915} bytes and the static binary is \num{699344} bytes. We exercised the host build and the packaged ARM64 binary under QEMU. Three discriminants on one synthetic trial and all 14 output fields on each of 23 replay ticks agreed with the MATLAB fixtures to an absolute tolerance of $10^{-8}$. Requests advanced on ticks 6, 9 and 23. Stale input, low confidence, revoked intent, a sensor fault and an emergency latch were represented in the test sequence. Table~\ref{tab:deployment} reports 20 complete process invocations after one warm-up per workload and backend. Wall time includes process launch, and peak resident memory was recorded by GNU time. The ARM64 figures include emulator cost. The real board's acquisition continuity, end-to-end deadline, force limiting and stopping response remain unmeasured.

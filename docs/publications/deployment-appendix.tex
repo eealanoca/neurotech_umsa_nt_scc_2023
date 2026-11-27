@@ -1,0 +1,31 @@
+\section{ARM64 bench operation}
+The distribution is a compressed tar archive for a 64-bit Linux user space. On an AArch64 machine, the supplied installer copies the prebuilt executable into a writable local \texttt{build} directory. The launch scripts use a POSIX shell and the system \texttt{flock} utility to serialize replay. On the development machine, the same installer can build the native fixture runner with a C++17 compiler. From the extracted directory, the release can be exercised as follows.
+\begin{verbatim}
+./install.sh
+./test.sh
+./run.sh --classify trial.csv
+./run.sh frames.csv > trace.csv
+\end{verbatim}
+The verification script checks the synthetic 10- and 21-Hz EEG signal and the packaged supervisor fixture against MATLAB outputs. An additional input check serialized the same synthetic signal as an indexed CSV and exercised the file parser. The maximum absolute score difference from the MATLAB reference was $7.8\times10^{-16}$ on x86-64 and $8.9\times10^{-16}$ under ARM64 emulation. Replacing a sample index, injecting a 501-$\mu$V value, flattening one channel or introducing a non-finite value caused each build to reject the input. The sample recording for the classification command must use the documented electrode order and microvolt units. Trial files and replay files have different schemas (Table~\ref{tab:nativeframes}). Running the launcher without arguments replays the supplied control sequence. The stop script requests termination between input rows. Its marker acts on the offline replay process.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Ordered interfaces for the native bench. Each replay input row has 19 numeric fields and no header.}
+\label{tab:nativeframes}
+\begin{tabular}{@{}p{.20\linewidth}p{.69\linewidth}@{}}
+\toprule
+Interface & Fields and units\\
+\midrule
+EEG input & Numeric channel header 0--15. Each of 500 rows contains 16 potentials. An optional export index runs from 0 to 499.\\
+Score output & A header and one row of three uncalibrated discriminants in CLH, CRH and rest order.\\
+Replay 1--11 & Requested coordinates in normalized units, limited internally to $[-1,1]$.\\
+Replay 12--13 & Class confidence in $[0,1]$ and packet age in seconds. The supplied thresholds are 0.70 and 0.30\,s.\\
+Replay 14--19 & Quality flag, arm flag, sensor health, emergency stop, reset and movement intent. Each uses 0 or 1.\\
+Replay output & Tick index, numeric mode, update permission and eleven accepted position requests.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fixture starts disarmed, collects four valid calibration ticks and enters idle. At tick 7 a packet age of 0.60\,s suspends operation. At tick 13 the critical sensor input latches a fault. Emergency stop supersedes it at tick 15. The armed reset at tick 16 leaves the latch set. The disarmed reset on the next tick restarts calibration. The final permitted tick advances every position request from 0.18 to 0.27.
+
+A physical bench would have to supply a verified electrode map, time-stamped acquisition packets, joint feedback and a calibrated interface between requests and actuators. The present observations cover file parsing, discriminants and replay state updates. A powered device would additionally require measured command-to-motion delay, stopping distance and gravitational loads, independent position and current limits, and an emergency circuit acting on the power stage. Peak memory and elapsed time measured under host emulation cannot establish those device properties.

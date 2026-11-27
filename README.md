@@ -43,7 +43,7 @@ The classical and neural EEG stages read one recording at a time when assembling
 | URDF, registered Hanson meshes and nominal joint parameters | [Robot descriptions](hardware/urdf/README.md) |
 | Original bill of materials and CAD provenance | [BOM](hardware/bom) and [CAD](hardware/cad/README.md) |
 | Simulink controller and 16-joint prescribed-motion assembly | [Simulink and Simscape models](simulink) |
-| Study design | [Architecture](docs/architecture.md) |
+| Model architecture and hardware interfaces | [Preprint appendices](docs/publications/NeuroProsthesis-preprint.pdf) |
 | Results and scientific plots | [Evidence](results) and [Figures](figures) |
 | Native Raspberry Pi bench | [ARM64 tarball](deployment/raspberry_pi/dist/NeuroProsthesis-RaspberryPi-ARM64.tar.gz) and [deployment guide](deployment/raspberry_pi/README.md) |
 | Operation, capabilities and external inputs | [Manual](docs/operation.md), [verification](docs/verification.md) and [sources](docs/sources.md) |
