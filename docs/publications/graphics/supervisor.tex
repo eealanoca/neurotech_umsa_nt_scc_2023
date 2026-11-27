@@ -13,9 +13,9 @@
 \draw[npedge] (cal)--node[condition,above=1.8pt]{Four valid\\disarmed ticks}(idle);
 \draw[npedge] (idle)--node[condition,above=1.8pt]{Armed, trusted\\movement intent}(run);
 \draw[npedge] (run)--node[condition,above=1pt]{Armed and untrusted}(degrade);
-\draw[npedge,rounded corners=2pt] (run.south east) -- (10.60,-.78) --node[condition]{Disarm or trusted rest} (6.96,-.78)
+\draw[npedge,rounded corners=2pt] (run.east) -- (10.78,-.28) -- (10.78,-.78) --node[condition]{Disarm or trusted rest} (6.96,-.78)
   --(6.96,-.38)--(idle.south east);
-\draw[npedge,rounded corners=2pt] (degrade.south east)--(14.43,-1.44)--node[condition]{Trusted input or disarm returns to idle}(5.46,-1.44)
+\draw[npedge,rounded corners=2pt] (degrade.east)--(14.63,-.27)--(14.63,-1.44)--node[condition]{Trusted input or disarm returns to idle}(5.46,-1.44)
   --(5.46,-.44)--(idle.south west);
 \draw[npedge,rounded corners=2pt,densely dashed] (idle.north east) -- (7.10,.77) --node[condition]{Armed and untrusted} (13.72,.77) --(degrade.north);
 \draw[npslate!27] (0,-1.93)--(15,-1.93);

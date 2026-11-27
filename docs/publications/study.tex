@@ -35,8 +35,8 @@ Forward kinematics evaluated the palm frame. A central difference of $10^{-6}$ c
 \ifdefined\JournalLayout\else
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.66\linewidth]{urdf_workspace.png}
-\caption{Nominal URDF arm and hand with the sampled palm positions. Coordinates are metres in the fixed base frame. The primitives are engineering approximations.}
+\input{graphics/workspace}
+\caption{Nominal URDF geometry and 96 sampled palm positions. The two planar projections distinguish samples with no detected overlap, self-overlap only, and overlap with the test object. Distances are measured in the fixed base frame. The projections summarize sampled poses under the nominal collision geometry.}
 \label{fig:workspace}
 \end{figure}
 \fi
@@ -81,7 +81,7 @@ Method & Protocol & Labels & Subjects & Mean [95\% interval]\\
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.86\linewidth]{eeg_baseline.pdf}
-\caption{Three-class leave-one-subject-out balanced accuracy by completed window length. Bars show subject bootstrap percentile intervals. Trial decisions combine completed windows, so the plotted values do not measure online decision latency.}
+\caption{Three-class leave-one-subject-out balanced accuracy by completed window length. Bars show subject bootstrap percentile intervals and are offset horizontally for readability. Trial decisions combine completed windows.}
 \label{fig:eeg}
 \end{figure}
 \fi

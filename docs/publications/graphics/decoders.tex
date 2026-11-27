@@ -1,66 +1,107 @@
 \begingroup
 \input{graphics/network_glyphs}
-\begin{tikzpicture}[tensor drawing]
-\path[use as bounding box] (-.30,1.57) rectangle (14.92,-5.03);
+\begin{tikzpicture}[tensor drawing,
+  map label/.style={font=\footnotesize\bfseries,text=npblue,anchor=north,align=center,inner sep=0pt},
+  detail/.style={font=\scriptsize,text=npslate,align=center,anchor=north,inner sep=0pt},
+  dimension/.style={font=\footnotesize,text=black!80,inner sep=0pt},
+  panel name/.style={font=\small\bfseries,text=npblue,anchor=west,inner sep=0pt},
+  weight/.style={line width=.63pt,draw=npslate!82},
+  frame/.style={line width=.45pt,draw=npslate!42},
+  color in/.style={fill=npblue!10,draw=npblue},
+  color out/.style={fill=npteal!12,draw=npteal}]
+\path[use as bounding box] (-.04,.05) rectangle (15,-8.68);
 
-\node[architecture heading] at (-.22,1.46) {A\quad EEGNet};
-\node[architecture note] at (14.78,1.46) {1,499 trainable parameters};
-\draw[npblue!28,line width=.47pt] (-.22,1.23) -- (14.78,1.23);
-
-\npEpoch{.79}{0}{$t$}
-\npTensor{3.48}{0}{1.50}{.76}{.72}{npblue}
-\npTensor{6.27}{0}{1.13}{.24}{1.00}{npteal}
-\npTensor{9.13}{0}{1.13}{.24}{1.00}{npblue}
-\npTensor{11.58}{0}{.66}{.24}{1.00}{npteal}
-\npClasses{14.16}{0}
-\foreach \start/\stop in {1.65/2.61,4.60/5.59,7.36/8.47,10.25/11.13,12.46/13.53}{
-  \draw[layer edge] (\start,0) -- (\stop,0);
-}
-\foreach \x/\dims/\name/\detail in {
-  .79/$16\times250\times1$/Input/{2 s of EEG},
-  3.48/$16\times250\times8$/Temporal/{\(1\times32\), BN},
-  6.27/$1\times62\times16$/{Spatial and pool}/{\shortstack{\(16\times1\), 8 groups\\BN, ELU, pool /4}},
-  9.13/$1\times62\times16$/Separable/{\shortstack{\(1\times16\) depthwise\\\(1\times1\) mix, BN, ELU}},
-  11.58/$1\times7\times16$/Pool/{Mean pool /8},
-  14.16/\(\mathbb R^3\)/Readout/{\(112\to3\), softmax}
-}{
-  \node[tensor shape] at (\x,.82) {\dims};
-  \node[stage label] at (\x,-.79) {\name};
-  \node[operation label] at (\x,-1.11) {\detail};
+\foreach \y/\letter/\name/\parameters in {0/A/EEGNet/{1,499},-2.98/B/Dilated temporal CNN/{4,239}}{
+  \fill[npblue!6] (0,\y-.64) rectangle (15,\y-.03);
+  \fill[npblue] (0,\y-.64) rectangle (.54,\y-.03);
+  \node[font=\small\bfseries,text=white,inner sep=0pt] at (.27,\y-.34){\letter};
+  \node[panel name] at (.73,\y-.34){\name};
+  \node[architecture note] at (14.80,\y-.34){\parameters\ trainable parameters};
 }
 
-\begin{scope}[yshift=-3.41cm]
-\node[architecture heading] at (-.22,1.40) {B\quad Dilated temporal CNN};
-\node[architecture note] at (14.78,1.40) {4,239 trainable parameters};
-\draw[npblue!28,line width=.47pt] (-.22,1.17) -- (14.78,1.17);
+% Top stream. Oblique shapes represent activations rather than parameter counts.
+\npEpoch{.98}{-1.57}{$t$}
+\npTensor{3.45}{-1.57}{1.44}{.76}{.74}{npblue}
+\npTensor{6.15}{-1.57}{1.21}{.42}{1.0}{npteal}
+\npTensor{8.83}{-1.57}{1.10}{.42}{1.0}{npblue}
+\npTensor{11.29}{-1.57}{.72}{.42}{.92}{npteal}
+\npClasses{14.05}{-1.57}
+\foreach \from/\to in {1.80/2.64,4.54/5.44,7.25/8.17,9.86/10.83,12.08/13.41}
+   \draw[layer edge] (\from,-1.57)--(\to,-1.57);
+\foreach \x/\shape/\name/\description in {
+ .98/{\(16\times250\times1\)}/Input/{2 s of EEG},
+ 3.45/{\(16\times250\times8\)}/Temporal filters/{\(1\times32\), BN},
+ 6.15/{\(1\times62\times16\)}/Spatial groups/{\shortstack{\(16\times1\), BN, ELU\\Mean pool /4}},
+ 8.83/{\(1\times62\times16\)}/Separable filters/{\shortstack{\(1\times16\) depthwise\\\(1\times1\) mix}},
+ 11.29/{\(1\times7\times16\)}/Temporal pooling/{BN, ELU, mean /8},
+ 14.05/{\(\mathbb R^3\)}/Class head/{112 features, softmax}}{
+ \node[dimension] at (\x,-.80){\shape};
+ \node[map label] at (\x,-2.17){\name};
+ \node[detail] at (\x,-2.46){\description};
+}
 
-\npEpoch{.79}{0}{$t$}
-\npTensor{3.35}{0}{1.41}{.24}{.87}{npteal}
-\foreach \x/\stride in {5.76/.029,8.12/.105,10.48/.20}{
-  \begin{scope}[shift={(\x,0)}]
-    \draw[npblue!45,line width=.45pt] (-.92,-.18)--(.92,-.18);
-    \foreach \tap in {-4,...,4}
-      \draw[npblue!70,line width=.34pt] ({\stride*\tap},-.17)--({\stride*\tap},.10);
-    \foreach \tap in {-4,...,4}
-      \fill[npblue!83] ({\stride*\tap},.12) circle[radius=.014];
+% Middle stream. Output width is preserved by same padding at all three dilations.
+\npEpoch{.98}{-4.51}{$t$}
+\npTensor{3.45}{-4.51}{1.40}{.28}{.86}{npteal}
+\foreach \x/\spacing in {6.08/.063,8.65/.112,11.20/.172}{
+  \begin{scope}[shift={(\x,-4.51)}]
+    \fill[npblue!8] (-.88,-.13) rectangle (.88,.16);
+    \draw[frame] (-.88,-.13)--(.88,-.13);
+    \foreach \j in {-4,...,4}
+      \draw[npblue,line width=.52pt] (\spacing*\j,-.13)--(\spacing*\j,.15);
+    \fill[npblue] (0,.185) circle[radius=.037];
   \end{scope}
 }
-\npClasses{14.03}{0}
-\foreach \start/\stop in {1.67/2.51,4.45/4.78,6.76/7.12,9.12/9.49,11.50/13.42}{
-  \draw[layer edge] (\start,0) -- (\stop,0);
+\npClasses{14.05}{-4.51}
+\foreach \from/\to in {1.80/2.64,4.60/5.10,7.05/7.67,9.63/10.24,12.17/13.42}
+  \draw[layer edge] (\from,-4.51)--(\to,-4.51);
+\foreach \x/\shape/\name/\description in {
+ .98/{\(16\times250\times1\)}/Input/{2 s of EEG},
+ 3.45/{\(1\times250\times12\)}/Spatial projection/{\(16\times1\), BN, ReLU},
+ 6.08/{\(1\times250\times12\)}/Temporal stage 1/{\shortstack{\(1\times9\), dilation 1\\BN, ReLU}},
+ 8.65/{\(1\times250\times12\)}/Temporal stage 2/{\shortstack{\(1\times9\), dilation 4\\BN, ReLU}},
+ 11.20/{\(1\times250\times12\)}/Temporal stage 3/{\shortstack{\(1\times9\), dilation 8\\ReLU}},
+ 14.05/{\(\mathbb R^3\)}/Class head/{\shortstack{Global mean\\12 features, softmax}}}{
+ \node[dimension] at (\x,-3.89){\shape};
+ \node[map label] at (\x,-5.07){\name};
+ \node[detail] at (\x,-5.34){\description};
 }
-\foreach \x/\dims/\name/\detail in {
-  .79/$16\times250\times1$/Input/{2 s of EEG},
-  3.35/$1\times250\times12$/Projection/{\shortstack{\(16\times1\)\\BN, ReLU}},
-  5.76/$1\times250\times12$/Dilation 1/{\shortstack{\(1\times9\)\\BN, ReLU}},
-  8.12/$1\times250\times12$/Dilation 4/{\shortstack{\(1\times9\)\\BN, ReLU}},
-  10.48/$1\times250\times12$/Dilation 8/{\shortstack{\(1\times9\)\\ReLU}},
-  14.03/\(\mathbb R^3\)/Readout/{\shortstack{Global mean\\\(12\to3\), softmax}}
-}{
-  \node[tensor shape] at (\x,.76) {\dims};
-  \node[stage label] at (\x,-.73) {\name};
-  \node[operation label] at (\x,-1.05) {\detail};
+
+\begin{scope}[yshift=-.16cm]
+% Lower insets explain the distinct inductive biases with actual model dimensions.
+\draw[frame] (0,-5.79)--(15,-5.79) (7.55,-5.96)--(7.55,-8.48);
+\node[panel name] at (.04,-6.03){EEGNet electrode mixing};
+\node[panel name] at (7.83,-6.03){Temporal CNN receptive field};
+\node[anchor=west,font=\scriptsize,text=npslate,inner sep=0pt] at (.04,-6.37){Eight temporal maps \(\times\) two spatial filters per map};
+\node[anchor=west,font=\scriptsize,text=npslate,inner sep=0pt] at (7.83,-6.37){Effective input span after each temporal stage};
+
+% Show first/last groups explicitly. Each path spans all 16 electrodes in its own map.
+\foreach \y/\source/\top/\bottom in {-6.88/1/1/2,-7.94/8/15/16}{
+  \node[draw=npblue,fill=npblue!8,align=center,minimum width=1.57cm,minimum height=.39cm,
+        font=\scriptsize,inner sep=1pt] at (1.22,\y){Map \source};
+  \draw[weight] (2.01,\y)--(2.52,\y);
+  \fill[npblue] (2.52,\y) circle[radius=.043];
+  \draw[layer edge,rounded corners=1pt] (2.52,\y)--(3.10,\y+.14)--(3.98,\y+.14);
+  \draw[layer edge,rounded corners=1pt] (2.52,\y)--(3.10,\y-.14)--(3.98,\y-.14);
+  \foreach \dy/\out in {.14/\top,-.14/\bottom}{
+    \draw[color out] (4.07,\y+\dy-.058) rectangle (4.64,\y+\dy+.058);
+    \node[anchor=west,font=\scriptsize,inner sep=0pt] at (4.78,\y+\dy){Output map \out};
+  }
 }
+\node[font=\scriptsize,text=npslate,inner sep=0pt] at (1.22,-7.40){\(\vdots\)};
+\node[font=\scriptsize,text=npslate,inner sep=0pt] at (4.35,-7.40){\(\vdots\)};
+\node[detail,anchor=west] at (0,-8.46){Each spatial filter spans 16 electrodes within one temporal map.};
+
+% Position and scale encode the theoretical span: 9, 41, and 105 samples.
+\draw[frame] (9.31,-8.21)--(13.71,-8.21);
+\draw[npslate!30,densely dotted] (11.41,-6.72)--(11.41,-8.23);
+\foreach \y/\n/\stage/\shade in {-6.94/9/1/35,-7.39/41/2/53,-7.84/105/3/71}{
+  \node[anchor=west,font=\scriptsize,inner sep=0pt] at (7.83,\y){Stage \stage};
+  \draw[draw=npblue!85,fill=npblue!\shade,line width=.48pt]
+    (11.41-.018*\n,\y-.075) rectangle (11.41+.018*\n,\y+.075);
+  \node[anchor=east,font=\scriptsize,inner sep=0pt] at (14.94,\y){\n\ samples};
+}
+\node[detail,anchor=west] at (7.83,-8.46){Stage 3 spans 0.84 s at 125 Hz before global pooling.};
 \end{scope}
 \end{tikzpicture}
 \endgroup

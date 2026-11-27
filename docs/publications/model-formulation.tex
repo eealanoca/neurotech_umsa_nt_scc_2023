@@ -28,7 +28,7 @@ For the neural models, each window is demeaned by electrode, then scaled with ch
 
 \begin{widefigure}
 \centering\resizebox{.98\linewidth}{!}{\input{graphics/decoders}}
-\caption{Window-level EEG classifiers. Tensor dimensions are electrodes, time positions and feature maps. Lower axes show schematic input traces and dilated kernel taps. BN denotes batch normalization. The two networks use independent affine class heads. Dropout probabilities refer to training.}
+\caption{Window-level EEG classifiers. Tensor dimensions give electrodes, time positions and feature maps. The lower insets contrast EEGNet spatial grouping and temporal CNN receptive-field growth. BN is batch normalization. Each classifier uses an independent affine head and softmax.}
 \label{fig:decoderarchitectures}
 \end{widefigure}
 

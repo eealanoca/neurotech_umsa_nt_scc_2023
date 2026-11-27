@@ -12,7 +12,7 @@
 }
 \end{tikzpicture}\par
 \begin{tikzpicture}
-\begin{axis}[npchart,width=.97\linewidth,height=38mm,xmin=0,xmax=5,ymin=-1,ymax=57,
+\begin{axis}[npchart,width=.97\linewidth,height=38mm,xmin=-.09,xmax=5.09,ymin=-1,ymax=59,
   xlabel={Simulation time (s)},ylabel={Joint angle ($^{\circ}$)},
   ytick={0,15,30,45},xtick={0,1,2,3,4,5},xmajorgrids=false,
   label style={font=\footnotesize},tick label style={font=\scriptsize},
@@ -22,7 +22,7 @@
   \edef\plotphase{\noexpand\draw[npslate!55,densely dotted] (axis cs:\boundary,0)--(axis cs:\boundary,53);}\plotphase
 }
 \foreach \loc/\name in {.175/Neutral,1/Reach,2.175/Close,2.95/Hold,3.95/Return,4.85/Settle}{
-  \edef\phaseword{\noexpand\node[font=\noexpand\scriptsize,text=npslate] at (axis cs:\loc,54) {\name};}\phaseword
+  \edef\phaseword{\noexpand\node[font=\noexpand\scriptsize,text=npslate] at (axis cs:\loc,55) {\name};}\phaseword
 }
 \addplot[npblue,line width=1.0pt] table[x=Time,y expr=deg(\thisrow{pos_shoulder_yaw}),col sep=comma]
   {../../results/assembly_motion_timeseries.csv};

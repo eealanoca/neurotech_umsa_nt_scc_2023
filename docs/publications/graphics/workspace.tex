@@ -1,0 +1,55 @@
+\begin{minipage}[t]{.40\linewidth}
+\vspace{0pt}\centering
+{\small\bfseries\color{npblue} A\enspace Nominal arm and palm samples}\par
+\vspace{2mm}
+\includegraphics[width=\linewidth]{urdf_workspace.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{.58\linewidth}
+\vspace{0pt}
+\pgfplotstableread[col sep=comma]{../../results/workspace_probe.csv}\workspace
+\pgfplotsset{
+  workspace projection/.style={npchart,width=.90\linewidth,height=40mm,
+      xmin=-.40,xmax=.80,xtick={-.4,0,.4,.8},xlabel={Base \(x\) (m)},
+      label style={font=\scriptsize},tick label style={font=\scriptsize},
+      title style={font=\scriptsize\bfseries,text=npblue},scaled ticks=false,
+      axis lines=left,tick align=outside},
+  workspace clear/.style={only marks,mark=*,mark size=1.03pt,npblue,
+      restrict expr to domain={\thisrow{SelfOverlap}+\thisrow{ObjectOverlap}}{0:0}},
+  workspace self/.style={only marks,mark=o,mark size=1.05pt,nprust!90,
+      restrict expr to domain={\thisrow{SelfOverlap}*(1-\thisrow{ObjectOverlap})}{1:1}},
+  workspace object/.style={only marks,mark=triangle*,mark size=1.55pt,npteal,
+      restrict expr to domain={\thisrow{ObjectOverlap}}{1:1}}
+}
+\noindent\begin{minipage}[t]{.48\linewidth}
+\vspace{0pt}\centering
+\begin{tikzpicture}
+\begin{axis}[workspace projection,title={B\enspace Horizontal projection},ylabel={Base \(y\) (m)},
+  ymin=-.65,ymax=.65,ytick={-.6,-.3,0,.3,.6},unbounded coords=discard,filter discard warning=false]
+  \addplot[workspace clear] table[x=PalmX,y=PalmY]{\workspace};
+  \addplot[workspace self] table[x=PalmX,y=PalmY]{\workspace};
+  \addplot[workspace object] table[x=PalmX,y=PalmY]{\workspace};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill%
+\begin{minipage}[t]{.48\linewidth}
+\vspace{0pt}\centering
+\begin{tikzpicture}
+\begin{axis}[workspace projection,title={C\enspace Vertical projection},ylabel={Base \(z\) (m)},
+  ymin=-.35,ymax=.82,ytick={-.3,0,.3,.6},unbounded coords=discard,filter discard warning=false]
+  \addplot[workspace clear] table[x=PalmX,y=PalmZ]{\workspace};
+  \addplot[workspace self] table[x=PalmX,y=PalmZ]{\workspace};
+  \addplot[workspace object] table[x=PalmX,y=PalmZ]{\workspace};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{1mm}
+\centering
+\begin{tikzpicture}
+  \fill[npblue] (0,0) circle[radius=1.1pt];
+  \node[font=\scriptsize,anchor=west,inner sep=0pt] at (.10,0){No detected overlap};
+  \draw[nprust] (2.52,0) circle[radius=1.1pt];
+  \node[font=\scriptsize,anchor=west,inner sep=0pt] at (2.62,0){Self only};
+  \fill[npteal] (3.92,.045)--(3.87,-.04)--(3.97,-.04)--cycle;
+  \node[font=\scriptsize,anchor=west,inner sep=0pt] at (4.02,0){Object overlap};
+\end{tikzpicture}
+\end{minipage}

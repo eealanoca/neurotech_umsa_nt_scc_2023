@@ -3,11 +3,14 @@ f = figure('Visible','off','Color','w','Position',[0 0 700 340]);
 theme(f,"light");
 publication_figure(f);
 hold on
-for method = ["Bandpower-LDA","FBCSP-LDA"]
-    rows = summary(summary.Protocol=="loso" & summary.ClassCount==3 & summary.Method==method,:);
-    errorbar(rows.WindowSeconds,rows.BalancedAccuracy, ...
+methods = ["Bandpower-LDA","FBCSP-LDA"];
+offsets = [-.035 .035];
+styles = ["-o","-s"];
+for i = 1:numel(methods)
+    rows = summary(summary.Protocol=="loso" & summary.ClassCount==3 & summary.Method==methods(i),:);
+    errorbar(rows.WindowSeconds+offsets(i),rows.BalancedAccuracy, ...
         rows.BalancedAccuracy-rows.BootstrapLower,rows.BootstrapUpper-rows.BalancedAccuracy, ...
-        '-o','LineWidth',1.2,'DisplayName',method);
+        styles(i),'LineWidth',1.2,'DisplayName',methods(i));
 end
 yline(1/3,':','DisplayName','Chance (1/3)','LineWidth',1);
 xlabel('Completed window length (s)');
