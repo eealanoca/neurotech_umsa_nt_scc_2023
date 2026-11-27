@@ -24,11 +24,15 @@ For both feature families, $\boldsymbol z$ is standardized on the training set. 
 \end{align}
 Class priors are equal. The common-holdout analysis converts the discriminants to probabilities using softmax, without additional calibration. The native benchmark returns the discriminants directly.
 
-In the neural classifiers, a temporal convolution at dilation $d$ computes $h_j[t]=b_j+\sum_c\sum_m W_{jcm}x_c[t-dm]$ with the indexing shifted by the network's same-padding convention. EEGNet applies a grouped spatial projection and separable temporal filtering. The temporal CNN projects across electrodes first, then applies three successive dilated stages. Its $1\times9$ kernels and dilations 1, 4 and 8 give a receptive field of $1+8(1+4+8)=105$ samples before global pooling. Figure~\ref{fig:decoderarchitectures} shows the effective block structures with the softmax operating on three logits. For a held-out trial, $\overline{\boldsymbol p}=K^{-1}\sum_i\boldsymbol p_i$ is used for classification metrics. The control replay instead uses each $\boldsymbol p_i$ at its window completion time.
+In the neural classifiers, a temporal convolution at dilation $d$ computes
+\[
+  h_j[t]=b_j+\sum_c\sum_m W_{jcm}x_c[t-dm],
+\]
+with the indexing shifted by the network's same-padding convention. EEGNet applies a grouped spatial projection and separable temporal filtering. The temporal CNN projects across electrodes first, then applies three successive dilated stages. Its $1\times9$ kernels and dilations 1, 4 and 8 give a receptive field of $1+8(1+4+8)=105$ samples before global pooling. Figure~\ref{fig:decoderarchitectures} shows the effective block structures with the softmax operating on three logits. For a held-out trial, $\overline{\boldsymbol p}=K^{-1}\sum_i\boldsymbol p_i$ is used for classification metrics. The control replay instead uses each $\boldsymbol p_i$ at its window completion time.
 
 \begin{figure}[tbp]
 \centering\resizebox{.98\linewidth}{!}{\input{graphics/decoders}}
-\caption{Architectures of the two trained neural decoders. The tensor is ordered as electrodes, samples and input maps. The final affine projection to three logits precedes softmax.}
+\caption{Architectures of the two trained neural decoders. The tensor is ordered as electrodes, samples and input maps. Each branch has its own affine projection to three logits followed by softmax.}
 \label{fig:decoderarchitectures}
 \end{figure}
 

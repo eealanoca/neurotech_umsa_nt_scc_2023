@@ -25,6 +25,7 @@ summary = table();
 root = fullfile(cfg.root,'results');
 f = figure('Color','w','Visible','off','Position',[0 0 660 340]);
 theme(f,"light");
+publication_figure(f);
 hold on
 for i = 1:numel(classes)
     label = cfg.labels(classes(i));
@@ -42,9 +43,10 @@ for i = 1:numel(classes)
     plot(freq,10*log10(mean(psd,2)),'LineWidth',1.2,'DisplayName',label);
 end
 xlabel('Frequency (Hz)');
-ylabel('Mean power spectral density (dB re 1 \muV^2/Hz)');
+ylabel('Mean power spectral density (dB re 1 µV²/Hz)','Interpreter','none');
 xlim([5 45]); grid on
 legend('Location','best','Box','off');
+publication_figure(f);
 exportgraphics(f,fullfile(cfg.root,'figures','eeg_descriptives.pdf'),'ContentType','vector');
 close(f);
 writetable(summary,fullfile(root,'eeg_channels.csv'));

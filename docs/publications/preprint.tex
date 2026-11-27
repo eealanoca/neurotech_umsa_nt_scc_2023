@@ -1,6 +1,7 @@
 \documentclass[preprint,11pt,number]{elsarticle}
 \input{setup}
 \usepackage[a4paper,left=29mm,right=29mm,top=25mm,bottom=26mm]{geometry}
+\usepackage{placeins}
 \begin{document}
 \begin{frontmatter}
 \input{frontmatter}
@@ -16,22 +17,28 @@ The data archive is MILimbEEG version 2, DOI \href{https://doi.org/10.17632/x8ps
 Audit with \texttt{run\_eeg('audit')}. Then run \texttt{run\_eeg('all')}.
 \item Run \texttt{train\_position\_policy('TD3',48)} for the reduced servo environment. Substitute \texttt{'SAC'} to reproduce the second policy. Run \texttt{run\_posterior\_replay} to drive the Simulink bench with held-out EEG probabilities.
 \item Run \texttt{export\_bench\_decoder}. Execute the native fixture check to compare scores and supervisor outputs against MATLAB. The fixture covers one synthetic EEG record and a short fault sequence.
+\item Run \texttt{evaluate\_decoder\_revision} and \texttt{evaluate\_eegmmidb} for the added spatial comparison and independent calibration experiment.
 \end{enumerate}
 
 \section{Additional diagnostic material}
+The exploded view locates the registered parts along the surrogate arm. The original CAD render shows the handedness and surface details retained in the reference, while the EEG panels report learning curves, subject scores and pooled spectra.
 \begin{figure}[tbp]
 \centering\includegraphics[width=.99\linewidth]{assembly_exploded.png}
 \caption{Exploded registration view showing the principal link groups. Separations in the exploded view are illustrative. Meshes adapted from Hanson Robotics under CC BY-SA 4.0.}
 \end{figure}
-\begin{figure}[tbp]
-\centering\includegraphics[width=.78\linewidth]{hanson_reference.png}
+\begin{figure}[!tbp]
+\centering\includegraphics[width=.74\linewidth,height=.23\textheight,keepaspectratio]{hanson_reference.png}
 \caption{Original left and right CAD reference assemblies distributed by Gerardo Morales and Hanson Robotics \cite{morales}, reproduced under CC BY-SA 4.0. The right-side STL components informed the visual registration.}
 \end{figure}
-\begin{figure}[tbp]
+\begin{figure}[!tbp]
 \centering\includegraphics[width=.99\linewidth]{eeg_model_diagnostics.pdf}
 \caption{Model training and held-out subject results. Solid loss traces are nine-update moving means. Validation traces use logged validation-loss points. The paired subject plot includes the four predictions on the common holdout.}
 \end{figure}
-\begin{table}[tbp]
+\begin{figure}[!tbp]
+\centering\includegraphics[width=.79\linewidth]{eeg_descriptives.pdf}
+\caption{Pooled EEG power spectra for valid imagery-protocol recordings, grouped by cue and eyes-open baseline. The separate baseline recording is descriptive.}
+\end{figure}
+\begin{table}[!tbp]
 \centering\small
 \caption{Per-class results on the common holdout. Predicted count zero marks precision reported by convention as zero.}
 \begin{tabular}{llrr*{3}{S[table-format=1.3]}}
@@ -42,7 +49,7 @@ Method & Cue & Recorded & Predicted & {Precision} & {Recall} & {$F_1$}\\
 \bottomrule
 \end{tabular}
 \end{table}
-\begin{table}[tbp]
+\begin{table}[!tbp]
 \centering\small
 \caption{Paired change in terminal RMSE relative to reference-only control in the reduced policy environment. Positive values indicate increased error.}
 \begin{tabular}{lrlr}
@@ -53,11 +60,7 @@ Policy & Seeds & Mean change [95\% interval] & Better seeds\\
 \bottomrule
 \end{tabular}
 \end{table}
-\begin{figure}[tbp]
-\centering\includegraphics[width=.88\linewidth]{eeg_descriptives.pdf}
-\caption{Pooled EEG power spectra for valid imagery-protocol recordings, grouped by cue and eyes-open baseline. The separate baseline recording is descriptive.}
-\end{figure}
-\clearpage
+\FloatBarrier
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
 \end{document}

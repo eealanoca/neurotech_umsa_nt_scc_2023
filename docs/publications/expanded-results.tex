@@ -18,15 +18,17 @@ The temporal CNN's pooled accuracy of 0.713 was below the 0.749 obtained by assi
 
 \begin{figure}[tbp]
 \centering\includegraphics[width=.79\linewidth]{eeg_holdout_confusion.pdf}
-\caption{Confusion matrices for the common subject holdout. Each cell shows trial count and row-normalized percentage. CLH and CRH denote imagined hand closure.}
+\caption{Confusion matrices for the common subject holdout. Each cell shows the percentage within the recorded cue and the count in a common 0--100\% sequential blue scale.}
 \label{fig:holdoutmatrix}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering\includegraphics[width=.98\linewidth]{eeg_confidence.pdf}
-\caption{Top-label reliability and confidence rejection on held-out trials. The reliability diagonal indicates agreement between confidence and empirical accuracy. Coverage is the fraction admitted by a threshold. Points with no accepted trials have no conditional error.}
+\caption{Top-label reliability and confidence rejection on held-out trials. Reliability marker size reflects the number of trials in each bin. The diagonal indicates agreement between confidence and empirical accuracy. Coverage is the fraction admitted by a threshold. Points with no accepted trials have no conditional error.}
 \label{fig:reliability}
 \end{figure}
+
+\input{validation-revision}
 
 \subsection{Paired control and replay outcomes}
 At the highest tested assigned dimension, the shared controller reduced mean tracking RMSE by 0.0172 versus direct control within the same eight target draws, with a paired percentile interval of $[-0.0182,-0.0160]$. All strategies met the terminal criterion in these eight runs. The sequential strategy had greater tracking error over the full interval but lower median terminal error than the direct strategy, illustrating sensitivity to the time at which error is measured. Table~\ref{tab:paired} includes dispersion and paired differences. Across the separate 24-seed residual-policy test, mean terminal errors rose by 0.0233 for TD3 and 0.0058 for SAC relative to the reference-only controller. Gains on individual draws occurred in 2 and 3 seeds, respectively.

@@ -29,6 +29,7 @@ values = table(xyz(:,1),xyz(:,2),xyz(:,3),self,object, ...
 writetable(values,fullfile(cfg.root,'results','workspace_probe.csv'));
 f = figure('Visible','off','Color','w','Position',[0 0 580 430]);
 theme(f,"light");
+publication_figure(f);
 ax = axes(f);
 neutral = G*mean(limits,2);
 show(robot,neutral,'Parent',ax,'Frames','off');
@@ -40,6 +41,7 @@ axis(ax,'equal');
 view(ax,135,24);
 ax.Position = [0.16 0.15 0.72 0.76];
 f.PaperPositionMode = 'auto';
+publication_figure(f);
 print(f,fullfile(cfg.root,'figures','urdf_workspace.png'),'-dpng','-r150');
 close(f);
 end

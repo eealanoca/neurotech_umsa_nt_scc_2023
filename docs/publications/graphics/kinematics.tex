@@ -17,7 +17,7 @@
 \draw[npedge] (w)--(wp);
 \node[nphead] at (1.5,-.68) {Hand branches and four independent drivers};
 \node[npout,text width=19mm] (palm) at (.4,-2.04) {Palm};
-\node[npbox,text width=23mm] (opp) at (3.04,-1.28) {Thumb opposition};
+\node[npbox,text width=23mm] (opp) at (3.04,-1.28) {Thumb\\opposition};
 \node[npbox,text width=23mm] (tf) at (5.86,-1.28) {Thumb flexion};
 \node[npgate,text width=20mm] (td) at (8.54,-1.28) {Thumb distal\\$\times0.65$};
 \node[npbox,text width=23mm] (if) at (3.04,-2.67) {Index flexion};
@@ -36,6 +36,6 @@
 \draw[npedge,dashed] (mf.east) -- ++(.12,0) |- (ring.west);
 \draw[npedge,dashed] (mf.east) -- ++(.12,0) |- (little.west);
 \draw[npedge,rounded corners=3pt] (wp.south) -- ++(0,-.22) -| (palm.north);
-\node[nplabel,text width=30mm,anchor=west] at (10.16,-3.65)
-  {\(P\) is prismatic; \(R\) is revolute.\\Dashed arrows denote mimic drivers.};
+\node[nplabel,text width=33mm,anchor=west] at (10.16,-3.65)
+  {\(P\) is prismatic. \(R\) is revolute.\\Dashed arrows show\\mimic drivers.};
 \end{tikzpicture}

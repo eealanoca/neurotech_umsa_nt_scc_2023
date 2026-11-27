@@ -27,8 +27,11 @@ export_bench_decoder();
 train_position_policy("TD3",48);
 train_position_policy("SAC",48);
 evaluate_common_holdout();
+evaluate_decoder_revision();
 evaluate_control_evidence();
 ```
+
+For the separate within-subject benchmark, run `experiments/fetch-eegmmidb.sh` from the shell and then `evaluate_eegmmidb()` in MATLAB. Run `write_validation_tables()` after the two validation experiments to regenerate the publication tables and the confidence-interval plot inputs.
 
 The classical and neural EEG stages read one recording at a time when assembling estimates or compact training arrays. Decoders train on CPU. Compact trained networks and policies are saved under `data/processed`. The deployed C++ bench decoder uses exported LDA coefficients. Live acquisition requires the BrainFlow MATLAB binding, a hardware-verified electrode map, and an acquisition bench. The project does not issue commands to physical actuators.
 

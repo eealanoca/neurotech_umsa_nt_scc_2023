@@ -1,0 +1,22 @@
+\begin{tikzpicture}
+\begin{axis}[
+  npchart,width=.94\linewidth,height=48mm,
+  xlabel={Classifier},ylabel={Mean subject balanced accuracy},
+  xmin=.55,xmax=3.45,ymin=.47,ymax=.77,
+  xtick={1,2,3},xticklabels={Bandpower LDA,FBCSP LDA,Tangent LDA},
+  ytick={.50,.55,.60,.65,.70,.75},scaled y ticks=false,
+  yticklabel style={/pgf/number format/fixed},legend pos=north west,
+  xmajorgrids=false]
+\addplot[npslate,densely dotted,forget plot] coordinates {(.56,.5) (3.44,.5)};
+\addplot+[npblue,only marks,mark=*,mark size=2pt,
+  error bars/.cd,y dir=both,y explicit]
+  table[x expr=\thisrow{Method}-.095,y=AllBA,y error plus=AllHigh,y error minus=AllLow,
+    col sep=comma]{../../results/eegmmidb_plot_data.csv};
+\addlegendentry{Leave one run out}
+\addplot+[nprust,only marks,mark=square*,mark size=2pt,
+  error bars/.cd,y dir=both,y explicit]
+  table[x expr=\thisrow{Method}+.095,y=FinalBA,y error plus=FinalHigh,y error minus=FinalLow,
+    col sep=comma]{../../results/eegmmidb_plot_data.csv};
+\addlegendentry{Final run only}
+\end{axis}
+\end{tikzpicture}

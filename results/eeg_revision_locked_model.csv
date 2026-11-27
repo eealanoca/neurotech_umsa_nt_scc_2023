@@ -1,0 +1,2 @@
+MontageIndex,FamilyIndex,Family,Shrinkage,Temperature,ValidationSubjectBA,ValidationMacroAUROC,ValidationLogLoss,Montage,BandsHz
+1,4,tangent+bandpower,0.85,5,0.396093189964158,0.540018852292899,1.03516139151925,full,"7-12, 12-18, 18-24, 24-32, 32-45"

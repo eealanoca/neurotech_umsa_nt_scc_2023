@@ -91,7 +91,7 @@ No blocked interval changed the accepted request across \ControlRollouts{} Simul
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.86\linewidth]{supervisor_trace.pdf}
-\caption{Example simulated request and plant trajectory for one coordinate with the shared strategy at dimension three. The held request and plant response are shown separately.}
+\caption{Example simulated request and plant trajectory for one coordinate with the shared strategy at dimension three. Shaded intervals mark stale input, poor signal quality, no-action intent and the emergency stop in that order.}
 \label{fig:trace}
 \end{figure}
 
@@ -118,16 +118,18 @@ Recorded trial discrimination, simulated motion quality and independent EEG cont
 
 The classical window results use a trial-level aggregate. A four-second trial may contribute multiple windows in shorter-window configurations, which changes both evidence aggregation and spectral resolution. The neural holdout uses a different partition as well as a different fitting procedure, so differences between the neural and LOSO rows are descriptive. Class imbalance is substantial because each run included many inter-task rests. Prospective testing should estimate false activation per unit time on continuous EEG and select confidence thresholds on a separate calibration cohort. Transfer to another montage or acquisition environment requires explicit matching and evaluation.
 
+The spatial revision reused an established MILimbEEG benchmark, whose prior scores were already known. Its validation-selected model performed below the fixed EEGNet. On PhysioNet, the same feature family yielded higher balanced accuracy when fitted to a participant's own binary imagery runs, and scaling the logits improved probability agreement on the later run. The cue set, electrode montage and labeled calibration all differed between benchmarks. A prospective comparison would require a common task and consecutive recordings that also include rest.
+
 The surrogate embodies estimated link properties and coordinate couplings. Its Jacobian and dynamics checks establish computational consistency. The discrete Simulink servo abstracts gravity, compliance, force and collision dynamics. The separate Simscape experiment computes prescribed-motion loading under nominal gravity and inertias. CAD-derived exterior meshes improve interpretation of posture and provide traceable geometry for subsequent registration. They do not confirm physical clearances or fabrication dimensions. Bench use would require assembly-derived geometry, actuator and sensor characterization, independent current and force limits, mechanical load support, and target-device timing tests. The device was neither tested on a person nor evaluated as a clinical prosthesis.
 
 \section{Conclusions}
 The reconstruction provides a reproducible path from audited motor-imagery trials through a decoder and independently supervised simulation. The 16-joint surrogate has eleven modeled independent coordinates. Conditional advantages from shared control arose when task references were available, and the learned policies did not outperform reference-only control. Determining how many functional degrees of freedom a user can reliably command requires a prospective, closed-loop comparison with predeclared performance and false-activation criteria.
 
 \section*{Ethics and data availability}
-This reconstruction used previously published, de-identified EEG recordings and computer simulation. No new human recordings were collected. The originating investigators report the consent and ethics procedures for MILimbEEG \cite{asanzaPaper}. The dataset is available from Mendeley Data \cite{asanzaData}. The source mechanical model is available from Hanson Robotics \cite{morales}. This manuscript accompanies scripts, an auditable manifest, aggregate results, and a compact URDF within the project.
+This reconstruction used previously published, de-identified EEG recordings and computer simulation. No new human recordings were collected. The originating investigators report the consent and ethics procedures for MILimbEEG \cite{asanzaPaper}. The recordings are available from Mendeley Data \cite{asanzaData} and PhysioNet \cite{eegmmidb}. The source mechanical model is available from Hanson Robotics \cite{morales}. This manuscript accompanies scripts, an auditable manifest, aggregate results, and a compact URDF within the project.
 
 \section*{Acknowledgements and correspondence}
-The project originated within NeuroTech UMSA at Universidad Mayor de San Andr\'es. Club correspondence uses \href{mailto:neurotech.umsa@gmail.com}{neurotech.umsa@gmail.com}. Public links from the club's GitHub profile include \href{https://www.facebook.com/NeuroTechUMSA}{Facebook}, \href{https://twitter.com/NeurotechU29090}{X}, \href{https://www.instagram.com/neurotechumsa/}{Instagram} and \href{https://www.tiktok.com/@neurotechumsa}{TikTok}. We acknowledge the developers of MILimbEEG and Gerardo Morales for the openly available inputs.
+The project originated within NeuroTech UMSA at Universidad Mayor de San Andr\'es. Club correspondence uses \href{mailto:neurotech.umsa@gmail.com}{neurotech.umsa@gmail.com}. Public links from the club's \href{https://github.com/neurotech-umsa}{GitHub profile} include \href{https://www.facebook.com/NeuroTechUMSA}{Facebook}, \href{https://twitter.com/NeurotechU29090}{Twitter}, \href{https://www.instagram.com/neurotechumsa/}{Instagram} and \href{https://www.tiktok.com/@neurotechumsa}{TikTok}. We acknowledge the developers of MILimbEEG and EEGMMIDB and Gerardo Morales for the openly available inputs.
 
 \section*{Declarations}
 Individual authorship, contributor roles, funding and competing-interest declarations are subject to confirmation by the project team before submission.

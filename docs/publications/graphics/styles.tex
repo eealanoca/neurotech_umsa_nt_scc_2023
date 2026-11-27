@@ -4,12 +4,12 @@
 \definecolor{npslate}{HTML}{4E6572}
 \tikzset{
   npbox/.style={draw=npblue!75, fill=npblue!5, rounded corners=1.2pt,
-    align=center, minimum height=9mm, inner sep=2.6pt, font=\footnotesize\sffamily},
+    align=center, minimum height=9mm, inner sep=2.6pt, font=\footnotesize\rmfamily},
   npgate/.style={npbox,draw=nprust,fill=nprust!7},
   npout/.style={npbox,draw=npteal,fill=npteal!7},
   npedge/.style={-{Latex[length=2mm]}, line width=.55pt, draw=npslate},
-  nplabel/.style={align=center,font=\scriptsize\sffamily, text=npslate,inner sep=1pt},
-  nphead/.style={font=\small\sffamily\bfseries,anchor=west,text=npblue}
+  nplabel/.style={align=center,font=\scriptsize\rmfamily, text=npslate,inner sep=1pt},
+  nphead/.style={font=\small\rmfamily\bfseries,anchor=west,text=npblue}
 }
 \pgfplotsset{compat=1.17,
   npchart/.style={axis line style={npslate!75}, tick style={npslate!75},

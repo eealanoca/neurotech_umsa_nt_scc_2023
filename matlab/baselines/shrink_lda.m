@@ -1,5 +1,7 @@
-function [scores,model] = shrink_lda(x,y,test,classes)
+function [scores,model] = shrink_lda(x,y,test,classes,shrinkage)
 %SHRINK_LDA Equal priors and class-balanced pooled covariance.
+if nargin < 5, shrinkage = 0.20; end
+assert(isscalar(shrinkage) && isfinite(shrinkage) && shrinkage>=0 && shrinkage<=1);
 p = size(x,2);
 model.center = mean(x,1);
 model.scale = max(std(x,0,1),1e-8);
@@ -13,7 +15,7 @@ for i = 1:numel(classes)
     means(:,i) = mean(values,1)';
     covariance = covariance+cov(values)/numel(classes);
 end
-covariance = 0.80*covariance+(0.20*trace(covariance)/p+1e-6)*eye(p);
+covariance = (1-shrinkage)*covariance+(shrinkage*trace(covariance)/p+1e-6)*eye(p);
 model.weights = covariance\means;
 model.bias = -0.5*sum(means.*model.weights,1);
 scores = test*model.weights+model.bias;

@@ -1,23 +1,24 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[nphead] at (-.4,1.13) {Neural input};
-\node[npbox,text width=22mm] (in) at (.77,0.28) {EEG window\\$16\times250\times1$};
-\node[npbox,text width=22mm] (standard) at (3.18,0.28) {Train-only\\normalization};
-\draw[npedge] (in)--(standard);
-\node[nphead] at (4.6,1.87) {EEGNet};
-\node[npbox,text width=22mm] (ega) at (5.73,1.10) {Temporal\\$1\times32$, 8 filters};
-\node[npbox,text width=22mm] (egb) at (8.22,1.10) {Grouped spatial\\$16\times1$, 16 maps};
-\node[npbox,text width=25mm] (egc) at (10.82,1.10) {Separable filters\\pooling and dropout};
-\node[nphead] at (4.6,-.24) {Dilated temporal CNN};
-\node[npbox,text width=22mm] (tca) at (5.73,-1.03) {Spatial stem\\$16\times1$, 12 maps};
-\node[npbox,text width=22mm] (tcb) at (8.22,-1.03) {Temporal $1\times9$\\dilations 1, 4, 8};
-\node[npbox,text width=25mm] (tcc) at (10.82,-1.03) {Global mean\\and dropout};
-\node[npout,text width=16mm] (post) at (13.19,0.04) {Three-way\\softmax};
-\draw[npedge] (standard.east) -- ++(.22,0) |- (ega.west);
-\draw[npedge] (standard.east) -- ++(.22,0) |- (tca.west);
-\draw[npedge] (ega)--(egb);
-\draw[npedge] (egb)--(egc);
-\draw[npedge] (egc.east) -| (post.north);
-\draw[npedge] (tca)--(tcb);
-\draw[npedge] (tcb)--(tcc);
-\draw[npedge] (tcc.east) -| (post.south);
+\begin{tikzpicture}[x=1cm,y=1cm,
+   enc/.style={npbox,text width=22mm,minimum height=12mm},
+   encsmall/.style={npout,text width=19mm,minimum height=12mm}]
+\node[enc] (in) at (0,0) {EEG window\\$16\times250\times1$};
+\node[enc] (norm) at (2.85,0) {Train-only\\normalization};
+\node[enc] (et) at (5.96,1.10) {Temporal\\$1\times32$, 8 filters};
+\node[enc] (es) at (8.80,1.10) {Grouped spatial\\$16\times1$, 16 maps};
+\node[enc] (ef) at (11.64,1.10) {Separable filters\\and pooling};
+\node[enc] (ts) at (5.96,-1.10) {Spatial stem\\$16\times1$, 12 maps};
+\node[enc] (tt) at (8.80,-1.10) {Temporal $1\times9$\\dilations 1, 4, 8};
+\node[enc] (tf) at (11.64,-1.10) {Global mean\\and dropout};
+\node[encsmall] (out) at (14.53,0) {Three-way\\softmax};
+\node[nphead,anchor=south west] at ([yshift=2.6mm]et.north west) {EEGNet};
+\node[nphead,anchor=south west] at ([yshift=2.6mm]ts.north west) {Temporal CNN};
+\draw[npedge] (in.east)--(norm.west);
+\draw[npedge,rounded corners=1.5pt] (norm.east) -- (4.36,0) |- (et.west);
+\draw[npedge,rounded corners=1.5pt] (norm.east) -- (4.36,0) |- (ts.west);
+\draw[npedge] (et.east)--(es.west);
+\draw[npedge] (es.east)--(ef.west);
+\draw[npedge] (ts.east)--(tt.west);
+\draw[npedge] (tt.east)--(tf.west);
+\draw[npedge,rounded corners=1.5pt] (ef.east) -- (13.12,1.10) |- ([yshift=2mm]out.west);
+\draw[npedge,rounded corners=1.5pt] (tf.east) -- (13.12,-1.10) |- ([yshift=-2mm]out.west);
 \end{tikzpicture}

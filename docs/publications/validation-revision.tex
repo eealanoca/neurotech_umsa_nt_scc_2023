@@ -1,0 +1,56 @@
+\subsection{Spatial-model revision on MILimbEEG}
+We compared 24 candidates using development data: two montages, four feature families and three shrinkage settings. The feature families were band power, FBCSP, covariance tangent coordinates, and concatenated tangent coordinates and band power. The reduced montage retained FC1, FC2, Cz, CP5, C3, CP1, CP2, C4 and CP6. The five spectral bands covered 7--45\,Hz. The tangent transform followed the covariance-space approach of Barachant et al. \cite{barachant2012}. Each band matrix was divided by its trace and shrunk by 0.16 toward $I/C$ for $C$ channels. The reference was the log-Euclidean mean of the training matrices. A matrix $S$ was mapped as $\log(G^{-1/2}SG^{-1/2})$ and vectorized with off-diagonal entries weighted by $\sqrt{2}$.
+
+Validation subject balanced accuracy selected the model, with macro ROC area and log loss used to break ties. Temperature was fit on validation by class-balanced cross-entropy. Selection favored the full montage, concatenated tangent and band-power features, and 0.85 LDA shrinkage. This model reached \SpatialValidationBA{} on validation and \SpatialHoldoutBA{} on the 11-subject holdout. Its paired balanced-accuracy change against the stored EEGNet was \SpatialDelta{} (95\% subject-bootstrap interval [\SpatialDeltaLow{}, \SpatialDeltaHigh{}]). Table~\ref{tab:revision} gives the test scores. The spatial revision did not improve cue discrimination, and the evidence for deployment remains the original EEGNet replay.
+
+\begin{table}[tbp]
+\centering\small
+\caption{MILimbEEG revision evaluated on the same 435 held-out trials. Balanced accuracy gives each subject equal weight.}
+\label{tab:revision}
+\begin{tabular}{l*{5}{S[table-format=1.3]}}
+\toprule
+Method & {Bal. acc.} & {Macro $F_1$} & {Macro ROC} & {Log loss} & {ECE}\\
+\midrule
+\tableinput{validation-milimb-table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent benchmark with labeled calibration runs}
+We tested the classifiers separately on imagined left- versus right-fist movement in PhysioNet EEGMMIDB \cite{eegmmidb,bci2000}. The protocol used runs 04, 08 and 12 and every third subject identifier starting at S001. Two of the 37 selected subjects had recordings incompatible with the 160-Hz sensorimotor montage check. The resulting cohort contained \ExternalSubjects{} subjects. For each cue, we kept the 0.5--3.5\,s post-onset segment, applied a common average over 15 sensorimotor electrodes, and integrated spectra from 1.5-s windows with a 0.5-s hop. Four bands covered 8--30\,Hz. Rest was excluded from this binary benchmark.
+
+Each subject supplied labeled training runs. In the leave-one-run-out analysis, classifiers trained on two runs and predicted the third. In the chronological analysis, runs 04 and 08 trained the model and run 12 supplied all test predictions. Tangent LDA achieved \ExternalFinalBA{} mean balanced accuracy for this final run (Table~\ref{tab:external}, Fig.~\ref{fig:external}). Figure~\ref{fig:external} uses percentile intervals from 4,000 participant resamples. This benchmark measures discrimination following individual calibration, under a different montage and two-class task. It does not establish discrimination of rest or transfer to unseen users.
+
+\begin{table}[tbp]
+\centering\small
+\caption{PhysioNet two-class imagery results after individual calibration. Balanced accuracy is averaged by subject. ROC area is pooled across trials.}
+\label{tab:external}
+\begin{tabular}{llrl S[table-format=1.3]}
+\toprule
+Protocol & Classifier & Trials & Bal. acc. [95\% interval] & {Macro ROC}\\
+\midrule
+\tableinput{validation-external-table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering\input{graphics/independent_validation}
+\caption{Independent PhysioNet results after labeled within-subject calibration. The dotted line marks two-class chance. The final-run observations are also included in the leave-one-run-out estimate, so the two estimates are dependent.}
+\label{fig:external}
+\end{figure}
+
+Out-of-fold margins from exchanging runs 04 and 08 were used to choose a global temperature from a logarithmic grid. For margin $m$ and temperature $T$, the probability of a right-fist cue was $\bigl(1+\exp(-m/T)\bigr)^{-1}$. The frozen temperature \ExternalTemperature{} was applied to run 12. Final-run log loss fell from \ExternalLogRaw{} to \ExternalLogCalibrated{} and top-label expected calibration error from \ExternalRawECE{} to \ExternalScaledECE{}. Positive temperature scaling preserves the predicted class, so balanced accuracy remained \ExternalFinalBA{} (Table~\ref{tab:temporalcalibration}).
+
+\begin{table}[tbp]
+\centering\small
+\caption{Probability calibration of tangent LDA on the chronological PhysioNet final run. Log loss is computed from logits. Brier scores sum squared probability errors over the two classes. ECE uses ten equal-width confidence bins.}
+\label{tab:temporalcalibration}
+\begin{tabular}{l*{4}{S[table-format=2.3]}}
+\toprule
+Method & {Bal. acc.} & {Log loss} & {Brier} & {ECE}\\
+\midrule
+\tableinput{validation-calibration-table.tex}
+\bottomrule
+\end{tabular}
+\end{table}

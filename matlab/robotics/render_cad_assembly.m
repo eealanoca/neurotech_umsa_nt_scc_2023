@@ -14,6 +14,7 @@ palette = [0.27 0.34 0.40; 0.70 0.74 0.75; 0.76 0.78 0.77; ...
 G = B(order,:);
 fig = figure('Visible','off','Color','w','Position',[0 0 1080 400]);
 theme(fig,"light");
+publication_figure(fig);
 ax = axes(fig,'Position',[.025 .09 .47 .77]);
 projectPose(ax,robot,G*u(1,:)',links,loaded,palette,[],[39 22]);
 annotation(fig,'textbox',[.025 .87 .47 .09],'String','A  Neutral arm assembly', ...
@@ -31,10 +32,12 @@ projectPose(ax,robot,G*u(holdIndex,:)',links(7:end),loaded(7:end),palette(7:end,
 annotation(fig,'textbox',[.76 .87 .21 .09],'String','C  Closed hand', ...
     'EdgeColor','none','HorizontalAlignment','center','FontWeight','bold','FontSize',12);
 fig.PaperPositionMode = 'auto';
+publication_figure(fig);
 print(fig,fullfile(cfg.root,'figures','assembly_render.png'),'-dpng','-r180');
 close(fig);
 fig = figure('Visible','off','Color','w','Position',[0 0 1080 345]);
 theme(fig,"light");
+publication_figure(fig);
 ax = axes(fig,'Position',[0.045 0.12 0.90 0.78]);
 offset = [0 0 0 .06 .14 .20 .243 repmat(.303,1,9)]';
 draw(ax,robot,G*zeros(11,1),links,loaded,palette,offset);
@@ -49,6 +52,7 @@ for i = 1:numel(centers)
         'FontWeight','bold','Color',[0.12 0.18 0.23]);
 end
 xlim(ax,[-.06 1.09]); ylim(ax,[-.082 .119]);
+publication_figure(fig);
 exportgraphics(fig,fullfile(cfg.root,'figures','assembly_exploded.png'),'Resolution',190,'BackgroundColor','white');
 close(fig);
 end

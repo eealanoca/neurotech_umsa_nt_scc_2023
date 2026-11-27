@@ -1,0 +1,12 @@
+Method,Subject,BalancedAccuracy
+Validation-selected spatial LDA,10,0.255555555555556
+Validation-selected spatial LDA,13,0.333333333333333
+Validation-selected spatial LDA,15,0.354022988505747
+Validation-selected spatial LDA,18,0.248275862068966
+Validation-selected spatial LDA,25,0.233333333333333
+Validation-selected spatial LDA,36,0.264516129032258
+Validation-selected spatial LDA,37,0.333333333333333
+Validation-selected spatial LDA,42,0.330555555555556
+Validation-selected spatial LDA,55,0.273118279569892
+Validation-selected spatial LDA,56,0.288172043010753
+Validation-selected spatial LDA,58,0.453763440860215

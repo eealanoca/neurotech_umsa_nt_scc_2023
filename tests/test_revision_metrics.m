@@ -17,6 +17,12 @@ assert(abs(metrics.SubjectBalancedAccuracy(2)-1/3)<eps);
 assert(all(perClass.Precision(perClass.Predicted==0)==0));
 assert(all(coverage.Coverage==1));
 
+covariances = cat(4,[2 0.4;0.4 1],[1 0.2;0.2 3],eye(2),[100 0;0 1]);
+reference = covariance_tangent(covariances(:,:,:,1:3),[true true false]);
+withExtraTest = covariance_tangent(covariances,[true true false false]);
+assert(all(isfinite(withExtraTest),'all'));
+assert(max(abs(reference-withExtraTest(1:3,:)),[],'all')<1e-12);
+
 [B,limits] = joint_projection();
 [~,u,q] = assembly_motion_profile();
 assert(max(abs(q-u*B'),[],'all')==0);
