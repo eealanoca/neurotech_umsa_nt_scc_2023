@@ -1,7 +1,18 @@
 \begin{tikzpicture}
-\begin{axis}[npchart,scaled y ticks=false,yticklabel style={/pgf/number format/fixed},width=.92\linewidth,height=46mm,xlabel={Confidence threshold},
-ylabel={Fraction of eligible trials},xtick={.4,.5,.6,.7},ymin=0,ymax=.31,
-legend pos=north east]
+\ifdefined\JournalLayout
+  \def\replayLegendColumns{2}
+\else
+  \def\replayLegendColumns{3}
+\fi
+\begin{axis}[
+  npchart,width=.92\linewidth,height=46mm,
+  xlabel={Confidence threshold},ylabel={Fraction of eligible trials},
+  xmin=.37,xmax=.73,xtick={.4,.5,.6,.7},
+  ymin=-.01,ymax=.31,ytick={0,.1,.2,.3},
+  scaled y ticks=false,yticklabel style={/pgf/number format/fixed},
+  legend style={at={(.5,1.10)},anchor=south,legend columns=\replayLegendColumns,
+    column sep=4pt,font=\footnotesize,draw=none,fill=none},
+  legend cell align=left]
 \addplot[npblue,mark=*,line width=.8pt] table[x=Threshold,y=CorrectHand,col sep=comma]
   {../../results/replay_operating_points.csv};
 \addlegendentry{Correct hand command}

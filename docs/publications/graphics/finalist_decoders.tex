@@ -1,7 +1,7 @@
 \begingroup
 \input{graphics/network_glyphs}
 \begin{tikzpicture}[tensor drawing]
-\path[use as bounding box] (-.30,1.47) rectangle (14.94,-8.30);
+\path[use as bounding box] (-.30,1.47) rectangle (14.94,-8.77);
 
 \node[architecture heading] at (-.22,1.36) {A\quad Signed-waveform LDA};
 \node[architecture note] at (14.78,1.36) {Completed 4 s epoch};
@@ -27,12 +27,12 @@
   9.67/$170\to3$/{Shrinkage LDA}/{\(\lambda=0.25\)},
   13.69/\(\mathbb R^3\)/Probabilities/{Scale, then softmax}
 }{
-  \node[tensor shape] at (\x,.68) {\dims};
+  \node[tensor shape] at (\x,.79) {\dims};
   \node[stage label] at (\x,-.73) {\name};
-  \node[operation label] at (\x,-1.03) {\detail};
+  \node[operation label] at (\x,-1.10) {\detail};
 }
 
-\begin{scope}[yshift=-3.30cm]
+\begin{scope}[yshift=-3.50cm]
 \node[architecture heading] at (-.22,1.36) {B\quad Frozen EEGNet and Gaussian kernel ridge};
 \node[architecture note] at (14.78,1.36) {Completed 4 s epoch};
 \draw[npblue!28,line width=.47pt] (-.22,1.13) -- (14.78,1.13);
@@ -69,13 +69,13 @@
   9.67/$224\to3$/{Kernel ridge}/{\shortstack{Gaussian similarity\\\(\lambda=0.05\)}},
   13.69/\(\mathbb R^3\)/Probabilities/{Softmax at \(T=5\)}
 }{
-  \node[tensor shape] at (\x,.68) {\dims};
+  \node[tensor shape] at (\x,.79) {\dims};
   \node[stage label] at (\x,-.73) {\name};
-  \node[operation label] at (\x,-1.03) {\detail};
+  \node[operation label] at (\x,-1.10) {\detail};
 }
 \end{scope}
 
-\begin{scope}[yshift=-6.60cm]
+\begin{scope}[yshift=-7.00cm]
 \node[architecture heading] at (-.22,1.36) {C\quad Shallow log-power CNN};
 \node[architecture note] at (14.78,1.36) {Completed 4 s epoch};
 \draw[npblue!28,line width=.47pt] (-.22,1.13) -- (14.78,1.13);
@@ -94,9 +94,9 @@
   9.64/$1\times9\times10$/{Log-power pooling}/{\shortstack{Mean pool 50, stride 25\\\(\log(v+10^{-5})\)}},
   13.69/\(\mathbb R^3\)/Probabilities/{\(90\to3\), softmax}
 }{
-  \node[tensor shape] at (\x,.68) {\dims};
+  \node[tensor shape] at (\x,.79) {\dims};
   \node[stage label] at (\x,-.73) {\name};
-  \node[operation label] at (\x,-1.03) {\detail};
+  \node[operation label] at (\x,-1.10) {\detail};
 }
 \end{scope}
 \end{tikzpicture}

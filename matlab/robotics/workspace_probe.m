@@ -27,21 +27,26 @@ end
 values = table(xyz(:,1),xyz(:,2),xyz(:,3),self,object, ...
     'VariableNames',{'PalmX','PalmY','PalmZ','SelfOverlap','ObjectOverlap'});
 writetable(values,fullfile(cfg.root,'results','workspace_probe.csv'));
-f = figure('Visible','off','Color','w','Position',[0 0 580 430]);
-theme(f,"light");
-publication_figure(f);
-ax = axes(f);
-neutral = G*mean(limits,2);
-show(robot,neutral,'Parent',ax,'Frames','off');
-hold(ax,'on');
-scatter3(ax,xyz(:,1),xyz(:,2),xyz(:,3),14,[0.22 0.46 0.58], ...
-    'filled','MarkerFaceAlpha',0.35);
-xlabel(ax,'x (m)'); ylabel(ax,'y (m)'); zlabel(ax,'z (m)');
-axis(ax,'equal');
-view(ax,135,24);
-ax.Position = [0.16 0.15 0.72 0.76];
-f.PaperPositionMode = 'auto';
-publication_figure(f);
-print(f,fullfile(cfg.root,'figures','urdf_workspace.png'),'-dpng','-r150');
-close(f);
+render_workspace_arm(cfg,robot,G*mean(limits,2),joints.child);
+end
+
+function render_workspace_arm(cfg,robot,q,links)
+% Isolate the registered geometry from the separate palm-position plots.
+meshRoot = fullfile(cfg.root,'hardware','urdf','meshes');
+meshes = cell(size(links));
+for i = 1:numel(links)
+    path = fullfile(meshRoot,links(i)+".stl");
+    if isfile(path)
+        meshes{i} = stlread(path);
+    end
+end
+palette = [0.27 0.34 0.40; 0.70 0.74 0.75; 0.76 0.78 0.77; ...
+    0.22 0.43 0.54; 0.29 0.53 0.62; 0.66 0.70 0.68; 0.19 0.36 0.44; ...
+    repmat([0.72 0.52 0.35],9,1)];
+f = figure('Visible','off','Color','w','Position',[0 0 700 490]);
+cleanup = onCleanup(@() close(f));
+ax = axes(f,'Position',[.015 .025 .97 .95]);
+project_cad_pose(ax,robot,q,links,meshes,palette,[],[42 27]);
+exportgraphics(ax,fullfile(cfg.root,'figures','urdf_workspace.png'), ...
+    'Resolution',210,'BackgroundColor','white');
 end

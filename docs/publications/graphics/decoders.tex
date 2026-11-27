@@ -9,9 +9,9 @@
   frame/.style={line width=.45pt,draw=npslate!42},
   color in/.style={fill=npblue!10,draw=npblue},
   color out/.style={fill=npteal!12,draw=npteal}]
-\path[use as bounding box] (-.04,.05) rectangle (15,-8.68);
+\path[use as bounding box] (-.04,.05) rectangle (15,-9.02);
 
-\foreach \y/\letter/\name/\parameters in {0/A/EEGNet/{1,499},-2.98/B/Dilated temporal CNN/{4,239}}{
+\foreach \y/\letter/\name/\parameters in {0/A/EEGNet/{1,499},-3.15/B/Dilated temporal CNN/{4,239}}{
   \fill[npblue!6] (0,\y-.64) rectangle (15,\y-.03);
   \fill[npblue] (0,\y-.64) rectangle (.54,\y-.03);
   \node[font=\small\bfseries,text=white,inner sep=0pt] at (.27,\y-.34){\letter};
@@ -37,10 +37,11 @@
  14.05/{\(\mathbb R^3\)}/Class head/{112 features, softmax}}{
  \node[dimension] at (\x,-.80){\shape};
  \node[map label] at (\x,-2.17){\name};
- \node[detail] at (\x,-2.46){\description};
+ \node[detail] at (\x,-2.49){\description};
 }
 
 % Middle stream. Output width is preserved by same padding at all three dilations.
+\begin{scope}[yshift=-.17cm]
 \npEpoch{.98}{-4.51}{$t$}
 \npTensor{3.45}{-4.51}{1.40}{.28}{.86}{npteal}
 \foreach \x/\spacing in {6.08/.063,8.65/.112,11.20/.172}{
@@ -64,10 +65,11 @@
  14.05/{\(\mathbb R^3\)}/Class head/{\shortstack{Global mean\\12 features, softmax}}}{
  \node[dimension] at (\x,-3.89){\shape};
  \node[map label] at (\x,-5.07){\name};
- \node[detail] at (\x,-5.34){\description};
+ \node[detail] at (\x,-5.38){\description};
 }
+\end{scope}
 
-\begin{scope}[yshift=-.16cm]
+\begin{scope}[yshift=-.50cm]
 % Lower insets explain the distinct inductive biases with actual model dimensions.
 \draw[frame] (0,-5.79)--(15,-5.79) (7.55,-5.96)--(7.55,-8.48);
 \node[panel name] at (.04,-6.03){EEGNet electrode mixing};

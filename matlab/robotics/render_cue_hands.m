@@ -1,5 +1,5 @@
 function render_cue_hands()
-%RENDER_CUE_HANDS Export dorsal open and flexed views at one scale.
+%RENDER_CUE_HANDS Export oblique dorsal views at one scale.
 cfg = project_config();
 [robot,~,~,joints,~,order] = import_surrogate();
 palm = find(joints.child=="palm");
@@ -24,9 +24,9 @@ for i = 1:numel(pose)
     q = trace{index,"pos_"+joints.name};
     palette = [palettes{i}(1,:);repmat(palettes{i}(2,:),numel(links)-1,1)];
     views(i) = axes(fig,'Position',[.015 .015 .97 .97],'Visible','off','Color','none');
-    % Palm-frame +z faces the dorsal side. Align the digits (+x) upward and
-    % the thumb base (-y) to the viewer's right in the unreflected view.
-    project_cad_pose(views(i),robot,q(order)',links,meshes,palette,'palm',[-90 72]);
+    % Look down on the dorsal side with a lateral offset to reveal depth.
+    % Roll keeps the digits (+x) upright and the thumb on the image right.
+    project_cad_pose(views(i),robot,q(order)',links,meshes,palette,'palm',[-56 57 39]);
 end
 x = vertcat(views.XLim);
 y = vertcat(views.YLim);
