@@ -26,3 +26,10 @@ c++ -std=c++17 -O2 -I .work/coder_supervisor -I "$MATLAB_ROOT/extern/include" \
 .work/coder_supervisor/coder-fixture deployment/raspberry_pi/fixture-input.csv \
     deployment/raspberry_pi/fixture-supervisor-output.csv
 ```
+
+## Extended verification
+
+- The four decoders were evaluated on one common subject holdout. Re-scoring the saved neural models reproduced the original EEGNet and TCN confusion counts. New CSVs contain per-class counts, ranking metrics, confidence calibration, threshold coverage and subject-level results.
+- The registered CAD variant represents 26 source STL parts with 23,800 triangles. The five-second Simscape prescribed motion preserved the nominal coupling and produced joint position, force and torque traces. The mechanics model uses nominal inertias and retains the primitive collision envelopes.
+- Matched tracking intervals and policy intervals resample scenario pairs. The replay analysis distinguishes correct, opposite and protocol-rest commands at four thresholds.
+- The deployment process benchmark measures launched offline workloads on x86-64 and ARM64 QEMU. Each observed workload has 20 measured executions after a warm-up. Values include process overhead and, for ARM64, emulator overhead.

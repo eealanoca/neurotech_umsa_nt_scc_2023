@@ -20,3 +20,13 @@ The EEG adapter emits a timestamped channel vector with quality and packet conti
 Lab inputs are measured in microvolts. The digital twin uses SI units. The servo benchmark uses normalized actuator coordinates, with zero at the model's neutral pose and asymmetric scaling on either side where appropriate. The projection from actuator requests to joint coordinates is an explicit linear map. Nine hand joints in the surrogate contribute four independent coordinates. The complete surrogate therefore has 16 joint variables and 11 independent coordinates. The available EEG classes, user command dimensions and robot actuation rank are distinct.
 
 Training and test data are kept apart prior to window assembly. The main EEG comparison uses motor-imagery classes for the two hand cues and protocol rest; eyes-open baseline is retained as metadata for suitable analyses. Simulated rest decisions and protocol rest accuracy cannot establish free-running no-action reliability. No actuator transport exists in the embedded bench package.
+
+## Extended evidence and model paths
+
+The publications contain editable LaTeX diagrams for the research pipeline, the two neural models, the independent supervisor, residual policy training and the native deployment path. They describe three distinct dynamical tests:
+
+1. The discrete Simulink plant evaluates accepted references under simulated decoder uncertainty and safety transitions.
+2. The three-coordinate environment compares TD3 and SAC with the same reference-only policy using matched seeds.
+3. The mesh-equipped Simscape assembly prescribes the full 16-joint motion through the 11-driver coupling map and records joint reactions under nominal mass and gravity.
+
+The native bench exposes recording classification and supervisor replay as separate offline entry points. Host and ARM64-emulator process measurements are retained in the results folder. The package diagram shows the files and conversions required to reproduce it.

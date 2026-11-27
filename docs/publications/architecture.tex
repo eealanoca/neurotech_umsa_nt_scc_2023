@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{lmodern}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\input{setup}
+\hypersetup{pdftitle={NeuroProsthesis system architecture}}
+\begin{document}
+\begin{center}
+{\LARGE NeuroProsthesis system architecture}\\[4pt]
+{\large NeuroTech UMSA, Universidad Mayor de San Andr\'es}
+\end{center}
+\section*{EEG evaluation and control}
+The project starts from trial-aligned recordings and keeps subject selection outside model fitting. The probabilities from completed EEG windows drive a separate offline command replay. A second experiment prescribes a 16-joint trajectory in Simscape Multibody using the same 11-driver coupling.
+\begin{center}
+\resizebox{.99\linewidth}{!}{\input{graphics/system}}
+\captionof{figure}{Research pipeline, command supervision and mechanics test.}
+\end{center}
+\begin{center}
+\resizebox{.99\linewidth}{!}{\input{graphics/decoders}}
+\captionof{figure}{Neural input and trainable pathways for EEGNet and the temporal CNN.}
+\end{center}
+Across the common holdout of 435 trials from 11 subjects, the four models achieved 0.319 to 0.374 mean subject balanced accuracy. The control replay retained the original EEGNet window order and rejected every command at the preset confidence threshold of 0.70.
+\clearpage
+
+\section*{Supervisor and residual policy}
+The supervisor updates the previous request only in operation mode. Freshness, confidence, movement intent and an arm signal are checked on each tick. A loss of trust holds the previous request. Recovery goes through idle, and a latched sensor or emergency condition needs a disarmed reset with the relevant condition cleared.
+\begin{center}
+\resizebox{.99\linewidth}{!}{\input{graphics/supervisor}}
+\captionof{figure}{Supervisor states and precedence. Idle and operate can enter degrade on armed, untrusted input.}
+\end{center}
+The reduced policy environment learns a bounded residual around a reference. It uses a simpler cue gate than the seven-state supervisor. A reference-only policy receives the same seeded test scenarios.
+\begin{center}
+\resizebox{.99\linewidth}{!}{\input{graphics/policy}}
+\captionof{figure}{Reduced simulation and actor--critic training. Critic and replay paths are inactive during policy evaluation.}
+\end{center}
+\begin{center}
+\input{graphics/control_plot}
+\captionof{figure}{Tracking across assigned command dimensions. Bars show standard deviations over eight simulated scenarios per setting.}
+\end{center}
+\clearpage
+
+\section*{Kinematics and mesh registration}
+The seven-joint arm chain leads to a palm with nine modeled hand joints. Four hand drivers set the remaining five hand variables through the URDF mimic relations. The Simscape model receives the expanded trajectory explicitly. The fitted visual meshes are derived from Hanson Robotics; forces and torques use nominal model mass properties.
+\begin{center}
+\resizebox{.99\linewidth}{!}{\input{graphics/kinematics}}
+\captionof{figure}{Nominal joints, axes and mimic gains. Dashed relationships are mathematical coupling paths, separate from rigid parent--child connections.}
+\end{center}
+\begin{center}
+\includegraphics[width=.98\linewidth]{assembly_exploded.png}
+\captionof{figure}{Illustrative exploded arrangement of the registered link groups. Source geometry by Gerardo Morales and Hanson Robotics under CC BY-SA 4.0.}
+\end{center}
+\begin{center}
+\includegraphics[width=.86\linewidth]{assembly_render.png}
+\captionof{figure}{Neutral assembly and two prescribed hand poses viewed in the model.}
+\end{center}
+\clearpage
+
+\section*{Native offline package}
+MATLAB exports an LDA coefficient file and verification fixtures. The archive packages a static ARM64 executable with two entry points. It reads either a recorded EEG trial or a prepared supervisor input stream and writes the corresponding CSV. The test environment verifies numerical parity with MATLAB and records host and QEMU process measurements.
+\begin{center}
+\resizebox{.99\linewidth}{!}{\input{graphics/deployment}}
+\captionof{figure}{Build, emulated verification and offline package interfaces.}
+\end{center}
+\begin{center}
+\small
+\begin{tabular}{llr S[table-format=4.1] S[table-format=4.1]rr}
+\toprule
+Backend & Workload & Runs & {Median ms} & {P95 ms} & Median KiB & Peak KiB\\
+\midrule
+\tableinput{deployment-table.tex}
+\bottomrule
+\end{tabular}
+\captionof{table}{Local process timing and peak RSS. ARM64 results include QEMU overhead.}
+\end{center}
+The run-time package and diagrams accompany the paper and preprint. Source diagrams are maintained in TikZ and scientific curves are generated from the recorded CSVs with PGFPlots.
+\end{document}

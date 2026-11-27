@@ -1,4 +1,4 @@
-function build_urdf(path, includeMimic)
+function build_urdf(path, includeMimic, showCad)
 %BUILD_URDF Create the nominal surrogate from the joint parameter table.
 cfg = project_config();
 if nargin < 1
@@ -7,13 +7,20 @@ end
 if nargin < 2
     includeMimic = true;
 end
+if nargin < 3
+    showCad = false;
+end
+meshFolder = fullfile(cfg.root,'hardware','urdf','meshes');
 joints = readtable(fullfile(cfg.root,'hardware','urdf','joints.csv'), ...
     'TextType','string');
 fid = fopen(path,'w');
 assert(fid >= 0,'Cannot write URDF %s.',path);
 closeFile = onCleanup(@() fclose(fid));
 fprintf(fid,'<?xml version="1.0"?>\n');
-fprintf(fid,'<!-- Surrogate geometry, inertias, limits and coupling are engineering estimates. -->\n');
+fprintf(fid,'<!-- Dynamics and collision geometry use nominal engineering estimates. -->\n');
+if showCad
+    fprintf(fid,'<!-- Visual surfaces adapted from Gerardo Morales and Hanson Robotics, CC BY-SA 4.0. -->\n');
+end
 fprintf(fid,'<robot name="neuroprosthesis_surrogate">\n');
 fprintf(fid,'  <link name="base"/>\n');
 for i = 1:height(joints)
@@ -26,9 +33,19 @@ for i = 1:height(joints)
     fprintf(fid,['    <inertial><origin xyz="%.9g 0 0"/><mass value="%.9g"/>' ...
         '<inertia ixx="%.9g" ixy="0" ixz="0" iyy="%.9g" iyz="0" izz="%.9g"/></inertial>\n'], ...
         com,j.mass,inertia);
-    fprintf(fid,['    <visual><origin xyz="%.9g 0 0"/><geometry><box size="%.9g %.9g %.9g"/></geometry>' ...
-        '<material name="%s"><color rgba="%s"/></material></visual>\n'], ...
-        com,box,colorName(i),colorRGBA(i));
+    mesh = fullfile(meshFolder,j.child+".stl");
+    if showCad && isfile(mesh)
+        if strcmp(fileparts(path),fileparts(meshFolder))
+            mesh = "meshes/"+j.child+".stl";
+        end
+        fprintf(fid,['    <visual><geometry><mesh filename="%s"/></geometry>' ...
+            '<material name="%s"><color rgba="%s"/></material></visual>\n'], ...
+            mesh,colorName(i),colorRGBA(i));
+    elseif ~showCad || j.child~="shoulder_roll_link"
+        fprintf(fid,['    <visual><origin xyz="%.9g 0 0"/><geometry><box size="%.9g %.9g %.9g"/></geometry>' ...
+            '<material name="%s"><color rgba="%s"/></material></visual>\n'], ...
+            com,box,colorName(i),colorRGBA(i));
+    end
     fprintf(fid,['    <collision><origin xyz="%.9g 0 0"/><geometry>' ...
         '<box size="%.9g %.9g %.9g"/></geometry></collision>\n'],com,box);
     fprintf(fid,'  </link>\n  <joint name="%s" type="%s">\n',j.name,j.type);

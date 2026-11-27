@@ -1,0 +1,81 @@
+\subsection{Signal and classifier models}
+Let $x_{ic}[n]$ denote channel $c$ of completed window $i$. We subtract each window's channel means and apply a Hann taper $w[n]$. With transform length $L=\max(256,2^{\lceil\log_2 N\rceil})$ for a window of $N$ samples, let $\boldsymbol X_i[f]$ be the column of tapered Fourier coefficients divided by $\sqrt{L\sum_n w[n]^2}$. The real band covariance and the channel log-power feature are
+\begin{align}
+S_b &= \frac{2}{K}\sum_{i=1}^{K}\sum_{f\in b}
+  \operatorname{Re}\!\left(\boldsymbol X_i[f]\boldsymbol X_i[f]^{\mathrm H}\right), &
+z_{bc} &= \log\!\left(\max((S_b)_{cc},10^{-12})\right).
+\end{align}
+Here $K$ is the number of completed windows in a trial and $b$ is a half-open frequency band. For each class $k$, FBCSP averages $S_b/\max(\operatorname{tr}S_b,10^{-12})$ within the training class. With $A$ the resulting covariance for $k$ and $D$ the average of the other class covariances, the filters solve
+\begin{equation}
+  A\boldsymbol v=\lambda(A+D+10^{-5}I)\boldsymbol v .
+\end{equation}
+We retain two filters at each end of the spectrum. Each contributes the log normalized variance
+\begin{equation}
+  z_{b,\boldsymbol v}=\log\!\left(
+  \max\!\left(\frac{\boldsymbol v^{\mathsf T}S_b\boldsymbol v}
+  {\max(\operatorname{tr} S_b,10^{-12})},10^{-12}\right)\right).
+\end{equation}
+
+For both feature families, $\boldsymbol z$ is standardized on the training set. If $\mu_k$ is the standardized class mean and $S$ is the unweighted mean of class covariances for a feature dimension $p$, shrinkage LDA uses
+\begin{align}
+  \widetilde S &=0.8S+\left(0.2\operatorname{tr}(S)/p+10^{-6}\right)I,\
+  g_k(\boldsymbol z)&=\mu_k^{\mathsf T}\widetilde S^{-1}\boldsymbol z
+    -\tfrac{1}{2}\mu_k^{\mathsf T}\widetilde S^{-1}\mu_k .
+\end{align}
+Class priors are equal. The common-holdout analysis converts the discriminants to probabilities using softmax, without additional calibration. The native benchmark returns the discriminants directly.
+
+In the neural classifiers, a temporal convolution at dilation $d$ computes $h_j[t]=b_j+\sum_c\sum_m W_{jcm}x_c[t-dm]$ with the indexing shifted by the network's same-padding convention. EEGNet applies a grouped spatial projection and separable temporal filtering. The temporal CNN projects across electrodes first, then applies three successive dilated stages. Its $1\times9$ kernels and dilations 1, 4 and 8 give a receptive field of $1+8(1+4+8)=105$ samples before global pooling. Figure~\ref{fig:decoderarchitectures} shows the effective block structures with the softmax operating on three logits. For a held-out trial, $\overline{\boldsymbol p}=K^{-1}\sum_i\boldsymbol p_i$ is used for classification metrics. The control replay instead uses each $\boldsymbol p_i$ at its window completion time.
+
+\begin{figure}[tbp]
+\centering\resizebox{.98\linewidth}{!}{\input{graphics/decoders}}
+\caption{Architectures of the two trained neural decoders. The tensor is ordered as electrodes, samples and input maps. The final affine projection to three logits precedes softmax.}
+\label{fig:decoderarchitectures}
+\end{figure}
+
+\subsection{Kinematics, dynamics and driver effort}
+With each fixed frame transform $T_i^0$ and joint twist $\widehat\xi_i$, a serial branch has pose $T(q)=\prod_i T_i^0\exp(\widehat\xi_i q_i)$. The driver Jacobian is $J_u=J_qB$ because $\dot{\boldsymbol q}=B\dot{\boldsymbol u}$. The nominal force balance in joint coordinates is
+\begin{equation}
+  M(q)\ddot{\boldsymbol q}+h(q,\dot q)+g(q)+\boldsymbol\tau_{\mathrm f}
+  =\boldsymbol\tau_q+J_q^{\mathsf T}\boldsymbol f_{\mathrm{ext}} .
+\end{equation}
+Here $h$ represents velocity-dependent inertial terms. The prescribed assembly experiment has no applied contact wrench. Its actuator loads are inverse-dynamics reactions to specified motion under nominal mass and gravity. By virtual work, the generalized driver effort for the same coupling is $\boldsymbol\tau_u=B^{\mathsf T}\boldsymbol\tau_q$. The reported joint-level absolute work integrates $|\tau_{q,i}\dot q_i|$ and cannot be interpreted as electrical energy or motor sizing. Translational results use metres and newtons, rotational results use radians and newton-metres.
+
+For the mesh-equipped model the pose was interpolated between reach and closure keyframes with $s=(t-t_0)/(t_1-t_0)$ and $w(s)=6s^5-15s^4+10s^3$. Each driver follows $u_i(t)=u_{i,0}+w(s)(u_{i,1}-u_{i,0})$ on that segment. We apply $B$ before routing the 16 prescribed inputs through second-order physical-signal converter filters with time constant \SI{0.012}{\second}. Tracking error in this test compares the filtered joint sensor output against the unfiltered profile. Coupling residual is evaluated with $\lVert\boldsymbol q-B B^{+}\boldsymbol q\rVert_\infty$, where $B^+$ is the pseudoinverse. This design checks wiring, signs, units and consistency under motion.
+
+\subsection{Command update and residual policy}
+Let $a_k$ be the signal age and $c_k$ the winning class confidence. Eligibility requires operation mode, valid sensing, an armed movement intent, $0\le a_k\le\SI{0.30}{\second}$ and $c_k\ge0.70$. With $e_k\in\{0,1\}$ the gate decision, $v_{\max}=1.8$ normalized units per second and componentwise saturation, the actual request update is
+\begin{equation}
+ \boldsymbol r_k=\boldsymbol r_{k-1}+e_k\,
+ \operatorname{clip}_{[-v_{\max}T_s,v_{\max}T_s]}\!
+ \left(\operatorname{clip}_{[-1,1]}(\boldsymbol r_k^*)-\boldsymbol r_{k-1}\right).
+\end{equation}
+Calibration uses four valid disarmed packets, and recovery from degradation passes through idle before updates can resume. Figure~\ref{fig:supervisordiagram} shows normal transitions and latch priority. The discrete servo benchmark uses $U_d$, the first $d$ columns of an orthonormal cosine basis, with target $U_d\boldsymbol g$. The simultaneous synergy request is $U_d(\boldsymbol g+\boldsymbol\epsilon_k)$ and the shared request is $U_d(\boldsymbol g+0.35\boldsymbol\epsilon_k)$, where the planner supplies $\boldsymbol g$ and the same perturbation is used across strategies. Sequential control masks coordinates not yet released; direct control adds independent coordinate noise to the simultaneous request.
+
+For reinforcement learning, the observation is $(\boldsymbol x,\dot{\boldsymbol x},\boldsymbol p,\max\boldsymbol p,\boldsymbol g_{\rm ref},s_q)$ with $s_q$ a quality bit. TD3 and SAC produce $\boldsymbol a\in[-1,1]^3$ and request $\operatorname{clip}_{[-1,1]}(\boldsymbol g_{\rm ref}+0.35\boldsymbol a)$. The episode reward is
+\begin{equation}
+ R_k=-\lVert\boldsymbol x_k-\boldsymbol g\rVert_2^2
+     -0.02\lVert\dot{\boldsymbol x}_k\rVert_2^2
+     -0.03\lVert\boldsymbol r_k-\boldsymbol r_{k-1}\rVert_2^2
+     -0.8\,\mathbb{1}_{\mathcal O}(\boldsymbol x_k),
+\end{equation}
+where $\mathcal O$ is the synthetic obstacle in the reduced three-coordinate environment. TD3 learns two critics with a clipped target and a delayed deterministic actor update \cite{fujimoto2018}. SAC uses two critics and a maximum-entropy actor \cite{haarnoja2018}. Each evaluated policy is compared with the same reference, disturbance draws and position limits. Figure~\ref{fig:supervisordiagram} describes the separate seven-state Simulink supervisor; the training environment uses a simpler cue, confidence and quality gate.
+
+\begin{figure}[tbp]
+\centering\resizebox{.96\linewidth}{!}{\input{graphics/supervisor}}
+\caption{Supervisor states and normal control path. An invalid armed packet can enter degraded mode from idle or operation. Rest and rejected commands hold the previous request. Emergency and sensor faults preempt normal transitions.}
+\label{fig:supervisordiagram}
+\end{figure}
+
+
+\begin{figure}[tbp]
+\centering\resizebox{.96\linewidth}{!}{\input{graphics/policy}}
+\caption{Residual-policy training loop for the reduced environment. Replay and critic updates are used during training. The reference-only baseline sets the actor residual to zero.}
+\label{fig:policy}
+\end{figure}
+
+\subsection{Evaluation and run-time measurements}
+For confusion counts $C_{ij}$ (recorded class $i$, predicted class $j$), pooled balanced accuracy is $\frac{1}{3}\sum_i C_{ii}/\sum_j C_{ij}$. Subject balanced accuracy applies this expression within each complete-label subject and then averages subjects. Macro $F_1$ averages $2C_{ii}/(\sum_j C_{ij}+\sum_j C_{ji})$. Precision is reported as zero for an absent predicted class, accompanied by its zero prediction count. We also report one-vs-rest ROC area and average precision with grouped score ties, Cohen's $\kappa$, log loss, the multiclass Brier score $n^{-1}\sum_j\sum_i(p_{ji}-y_{ji})^2$, and top-label calibration error. Calibration error weights the absolute difference between mean confidence and observed accuracy in each of ten uniform bins by the bin's sample fraction. The calibration panels are descriptive because the confidence bins can be sparse.
+
+Matched control summaries use per-scenario differences against direct control or against the reference-only policy. Percentile intervals resample complete matched scenario pairs 2,000 times. The held-out replay threshold sweep reports correct and opposite hand commands per hand trial, and commands per rest trial. Its denominators therefore differ from the accepted-only error in the trial-classifier confidence curve.
+
+For the offline native deployment, we timed a synthetic spectral classification and replay of a 23-frame supervisor fixture as separate process invocations, with 20 measured repetitions and one warm-up per workload and backend. Elapsed time includes launch and wrapper overhead; peak resident memory is reported by GNU time. Measurements on x86-64 and ARM64 QEMU characterize the local bench, including emulator overhead. Figure~\ref{fig:deployment} shows the two executable entry points and their separate outputs.

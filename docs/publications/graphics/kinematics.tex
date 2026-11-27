@@ -1,0 +1,41 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[nphead] at (-.65,1.14) {Arm chain in order from the fixed base};
+\node[npbox,text width=14mm] (base) at (.16,.3) {Base};
+\node[npbox,text width=16mm] (s) at (2.04,.3) {Shrug\\$P_z$};
+\node[npbox,text width=16mm] (y) at (3.97,.3) {Yaw\\$R_z$};
+\node[npbox,text width=16mm] (r) at (5.90,.3) {Roll\\$R_x$};
+\node[npbox,text width=16mm] (p) at (7.81,.3) {Pitch\\$R_y$};
+\node[npbox,text width=16mm] (e) at (9.73,.3) {Elbow\\$R_y$};
+\node[npbox,text width=16mm] (w) at (11.66,.3) {Wrist roll\\$R_x$};
+\node[npbox,text width=17mm] (wp) at (13.60,.3) {Wrist pitch\\$R_y$};
+\draw[npedge] (base)--(s);
+\draw[npedge] (s)--(y);
+\draw[npedge] (y)--(r);
+\draw[npedge] (r)--(p);
+\draw[npedge] (p)--(e);
+\draw[npedge] (e)--(w);
+\draw[npedge] (w)--(wp);
+\node[nphead] at (1.5,-.68) {Hand branches and four independent drivers};
+\node[npout,text width=19mm] (palm) at (.4,-2.04) {Palm};
+\node[npbox,text width=23mm] (opp) at (3.04,-1.28) {Thumb opposition};
+\node[npbox,text width=23mm] (tf) at (5.86,-1.28) {Thumb flexion};
+\node[npgate,text width=20mm] (td) at (8.54,-1.28) {Thumb distal\\$\times0.65$};
+\node[npbox,text width=23mm] (if) at (3.04,-2.67) {Index flexion};
+\node[npgate,text width=23mm] (id) at (5.86,-2.67) {Index distal\\$\times0.70$};
+\node[npbox,text width=23mm] (mf) at (3.04,-4.05) {Middle flexion};
+\node[npgate,text width=23mm] (md) at (5.86,-4.05) {Middle distal\\$\times0.70$};
+\node[npgate,text width=18mm] (ring) at (8.54,-3.39) {Ring flexion\\$\times0.85$};
+\node[npgate,text width=18mm] (little) at (8.54,-4.71) {Little flexion\\$\times0.75$};
+\draw[npedge] (palm.east) -- ++(.25,0) |- (opp.west);
+\draw[npedge] (palm.east) -- ++(.25,0) |- (if.west);
+\draw[npedge] (palm.east) -- ++(.25,0) |- (mf.west);
+\draw[npedge] (opp)--(tf);
+\draw[npedge,dashed] (tf)--(td);
+\draw[npedge,dashed] (if)--(id);
+\draw[npedge,dashed] (mf)--(md);
+\draw[npedge,dashed] (mf.east) -- ++(.12,0) |- (ring.west);
+\draw[npedge,dashed] (mf.east) -- ++(.12,0) |- (little.west);
+\draw[npedge,rounded corners=3pt] (wp.south) -- ++(0,-.22) -| (palm.north);
+\node[nplabel,text width=30mm,anchor=west] at (10.16,-3.65)
+  {\(P\) is prismatic; \(R\) is revolute.\\Dashed arrows denote mimic drivers.};
+\end{tikzpicture}

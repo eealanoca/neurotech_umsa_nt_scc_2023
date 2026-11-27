@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[npbox,text width=24mm] (obs) at (.75,0) {14-component\\observation};
+\node[npbox,text width=24mm] (actor) at (3.62,0) {TD3 or SAC\\residual actor};
+\node[npgate,text width=24mm] (gate) at (6.60,0) {Bounded request\\and intent gate};
+\node[npout,text width=24mm] (plant) at (9.57,0) {Three-coordinate\\delayed servo};
+\node[npout,text width=22mm] (step) at (12.38,0) {Reward and\\next observation};
+\draw[npedge] (obs)--(actor);
+\draw[npedge] (actor)--(gate);
+\draw[npedge] (gate)--(plant);
+\draw[npedge] (plant)--(step);
+\node[npbox,text width=24mm] (critic) at (3.62,-1.61) {Two critics;\\actor update};
+\node[npbox,text width=24mm] (memory) at (8.55,-1.61) {Experience replay\\Batch of 32};
+\draw[npedge,rounded corners=2pt] (step.south) |- (memory.east);
+\draw[npedge] (memory)--(critic);
+\draw[npedge] (critic)--(actor);
+\draw[npedge,rounded corners=3pt] (step.north) -- ++(0,.54) -| (obs.north);
+\end{tikzpicture}

@@ -1,0 +1,7 @@
+Start,Stop,Phase
+0,0.35,neutral
+0.35,1.65,reach
+1.65,2.7,close
+2.7,3.2,hold
+3.2,4.7,return
+4.7,5,settle

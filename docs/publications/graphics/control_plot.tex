@@ -1,0 +1,18 @@
+\begin{tikzpicture}
+\begin{axis}[npchart,scaled y ticks=false,yticklabel style={/pgf/number format/fixed},width=.89\linewidth,height=49mm,
+  xlabel={Assigned command dimension},ylabel={Tracking RMSE (normalized)},
+  xtick={1,2,3,5,7,11},ymin=0,ymax=.19,legend pos=north west]
+\addplot+[npblue,mark=*,mark size=1.6pt,line width=.8pt,error bars/.cd,y dir=both,y explicit]
+    table[x=Dimension,y=directMean,y error=directSD,col sep=comma]{../../results/control_plot_data.csv};
+\addlegendentry{Direct}
+\addplot+[nprust,mark=square*,mark size=1.6pt,line width=.8pt,error bars/.cd,y dir=both,y explicit]
+    table[x=Dimension,y=sequentialMean,y error=sequentialSD,col sep=comma]{../../results/control_plot_data.csv};
+\addlegendentry{Sequential}
+\addplot+[npslate,mark=triangle*,mark size=1.6pt,line width=.8pt,error bars/.cd,y dir=both,y explicit]
+    table[x=Dimension,y=synergyMean,y error=synergySD,col sep=comma]{../../results/control_plot_data.csv};
+\addlegendentry{Synergy}
+\addplot+[npteal,mark=diamond*,mark size=1.6pt,line width=.8pt,error bars/.cd,y dir=both,y explicit]
+    table[x=Dimension,y=sharedMean,y error=sharedSD,col sep=comma]{../../results/control_plot_data.csv};
+\addlegendentry{Shared}
+\end{axis}
+\end{tikzpicture}

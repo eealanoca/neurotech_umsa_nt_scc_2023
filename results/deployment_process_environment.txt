@@ -1,0 +1,5 @@
+Linux x86_64
+Host CPU: AMD Ryzen 5 PRO 4650G with Radeon Graphics
+Executions per workload and backend: 20 (one unmeasured warm-up)
+Wall time includes process startup and measurement wrapper.
+QEMU RSS includes the emulator process. These are host observations.

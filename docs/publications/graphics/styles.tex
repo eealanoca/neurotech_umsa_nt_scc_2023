@@ -1,0 +1,18 @@
+\definecolor{npblue}{HTML}{164D70}
+\definecolor{npteal}{HTML}{277B76}
+\definecolor{nprust}{HTML}{AE5835}
+\definecolor{npslate}{HTML}{4E6572}
+\tikzset{
+  npbox/.style={draw=npblue!75, fill=npblue!5, rounded corners=1.2pt,
+    align=center, minimum height=9mm, inner sep=2.6pt, font=\footnotesize\sffamily},
+  npgate/.style={npbox,draw=nprust,fill=nprust!7},
+  npout/.style={npbox,draw=npteal,fill=npteal!7},
+  npedge/.style={-{Latex[length=2mm]}, line width=.55pt, draw=npslate},
+  nplabel/.style={align=center,font=\scriptsize\sffamily, text=npslate,inner sep=1pt},
+  nphead/.style={font=\small\sffamily\bfseries,anchor=west,text=npblue}
+}
+\pgfplotsset{compat=1.17,
+  npchart/.style={axis line style={npslate!75}, tick style={npslate!75},
+    grid=major,grid style={npslate!17}, legend style={draw=none,fill=none,font=\small},
+    label style={font=\small},tick label style={font=\small},title style={font=\small\bfseries}}
+}

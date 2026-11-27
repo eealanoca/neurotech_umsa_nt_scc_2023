@@ -2,6 +2,12 @@
 Scalp electroencephalography (EEG) provides a non-invasive route from motor intention to a brain--computer interface (BCI) \cite{wolpaw2002}. Motor imagery (MI) can modulate sensorimotor rhythms, but its observation varies across people and trials. Spatial filtering and compact neural networks are established approaches to decoding these signals \cite{ramer2000,lawhern2018}. In a multi-joint device, the mechanical degrees of freedom, independent actuation, recognisable EEG cues and controller-generated motion are distinct quantities. Conflating these quantities overstates what a user controls.
 
 The NeuroTech UMSA neuroprosthesis concept was developed for the 2023 NeuroTechX Student Club Competition \cite{ntx}. The present reconstruction tests three questions. First, how well do a few reproducible EEG baselines transfer between subjects in a public MI dataset? Second, how do assigned control dimension and shared control affect tracking in a surrogate arm? Third, can a supervisor restrict command updates when intent is uncertain or inputs are stale? The robot model and decoder experiments are connected by held-out probability replay.
+
+\begin{figure}[tbp]
+\centering\resizebox{.98\linewidth}{!}{\input{graphics/system}}
+\caption{Experimental architecture. Held-out EEG probabilities enter the shared supervisor in an offline replay. The prescribed Simscape trajectory is a separate mechanics experiment.}
+\label{fig:system}
+\end{figure}
 \section{Materials and methods}
 \subsection{EEG data and audit}
 MILimbEEG version 2 contains recordings from 60 volunteers acquired with the OpenBCI Cyton plus Daisy at 125\,Hz \cite{asanzaData,asanzaPaper}. Acquisition conditioning was reported as a 5--50\,Hz band-pass and 60\,Hz notch. The channel slots were checked against the archive's numeric header and mapped using the published montage, in order, FC5, F3, Fz, F4, FC6, FC1, FC2, Cz, T7, CP5, C3, CP1, CP2, C4, CP6 and T8. Files contained 500 samples in microvolts. The first data field of the archived CSVs is a sample index, which was verified before the 16 voltage columns were loaded.
@@ -44,6 +50,8 @@ Twin-delayed deep deterministic policy gradient (TD3) \cite{fujimoto2018} and so
 
 Separately, the Simulink bench replayed held-out EEGNet probabilities in their observed window order. The first probability arrived after two seconds of trial data. Subsequent updates arrived at one-second intervals. A winning CLH or CRH cue requested a fixed pose with opposite signs on three coordinates. Wins for rest requested no action. We measured the first authorized command category per trial. The confidence cutoff was fixed at 0.70 and the scores were used as delivered by the network. Trial ordering, calibration and timing were offline constructs.
 
+\input{model-formulation}
+
 \section{Results}
 \subsection{EEG data and decoding}
 The archive contained \AuditTrials{} EEG trial CSV files and one annotation CSV. The manifest identified \AuditSubjects{} participants, \DuplicatePairs{} confirmed cross-subject file pairs and \AuditEligible{} trials eligible after screening. Of these, \AuditPrimary{} MI trials had one of the three main labels. Table~\ref{tab:eeg} reports prespecified two-second results across all three classical protocols and the independent neural holdout. Figure~\ref{fig:eeg} shows the LOSO window sweep. Chance is 0.50 for two balanced labels and $1/3$ for three. At two seconds, the LOSO intervals for both classical models included chance in both tasks. The neural holdout contained 435 trials from 11 subjects. EEGNet and the temporal network achieved subject mean balanced accuracies of \EEGNetBA{} and \TemporalBA{}, respectively. Both intervals included chance. The temporal network attained a pooled accuracy of \TemporalAccuracy{} while producing zero predicted right-hand trials, illustrating how pooled accuracy can hide poor cue discrimination in this imbalanced dataset.
@@ -76,8 +84,8 @@ No blocked interval changed the accepted request across \ControlRollouts{} Simul
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.86\linewidth]{control_benchmark.pdf}
-\caption{Simulink tracking error across assigned dimensions and control strategies (eight replicates per point). The shared strategy uses additional planner information.}
+\input{graphics/control_plot}
+\caption{Simulink tracking error across assigned dimensions and control strategies (eight replicates per point). Bars represent one standard deviation between scenarios. The shared strategy uses additional planner information.}
 \label{fig:control}
 \end{figure}
 \begin{figure}[tbp]
@@ -101,14 +109,16 @@ Recorded cue & No action & Left pose & Right pose\\
 \bottomrule
 \end{tabular}
 \end{table}
-The supervisor abstained in all 435 held-out trials at the fixed confidence and freshness thresholds (Table~\ref{tab:replay}). An exploratory sensitivity sweep at 0.40 authorized a correctly oriented first command in \SweepCorrect{} of 109 hand-cue trials and a first command in \SweepFalseRest{} of 326 rest trials. The sweep used the same held-out observations and did not select a new operating point. A separate portable band-power decoder and supervisor produced numerical agreement with MATLAB on a synthetic EEG fixture and a staged fault fixture, respectively. Target hardware verification remains open.
+The supervisor abstained in all 435 held-out trials at the fixed confidence and freshness thresholds (Table~\ref{tab:replay}).
+
+\input{expanded-results}
 
 \section{Discussion}
 Recorded trial discrimination, simulated motion quality and independent EEG control dimension answer different questions. The offline classifications exploit task-aligned recordings. The dimension study assigned continuous coordinates independently of those EEG recordings and increased the information available to the simulator through known targets and synthetic commands. The held-out posterior replay tests an interface between the EEG decoder and the supervisor. At the tested threshold, abstention prevented every rest-trial command and suppressed every intended hand command. This operating point demonstrates gating but offers no functional EEG-driven movement. Those observations do not establish asynchronous rest safety or intentional control of 11 independent dimensions.
 
 The classical window results use a trial-level aggregate. A four-second trial may contribute multiple windows in shorter-window configurations, which changes both evidence aggregation and spectral resolution. The neural holdout uses a different partition as well as a different fitting procedure, so differences between the neural and LOSO rows are descriptive. Class imbalance is substantial because each run included many inter-task rests. Prospective testing should estimate false activation per unit time on continuous EEG and select confidence thresholds on a separate calibration cohort. Transfer to another montage or acquisition environment requires explicit matching and evaluation.
 
-The surrogate embodies estimated link properties and coordinate couplings. Its Jacobian and dynamics checks establish computational consistency. The Simulink plant abstracts gravity, compliance, force and collision dynamics. Bench use would require assembly-derived geometry, actuator and sensor characterization, independent current and force limits, mechanical load support, and target-device timing tests. The device was neither tested on a person nor evaluated as a clinical prosthesis.
+The surrogate embodies estimated link properties and coordinate couplings. Its Jacobian and dynamics checks establish computational consistency. The discrete Simulink servo abstracts gravity, compliance, force and collision dynamics. The separate Simscape experiment computes prescribed-motion loading under nominal gravity and inertias. CAD-derived exterior meshes improve interpretation of posture and provide traceable geometry for subsequent registration. They do not confirm physical clearances or fabrication dimensions. Bench use would require assembly-derived geometry, actuator and sensor characterization, independent current and force limits, mechanical load support, and target-device timing tests. The device was neither tested on a person nor evaluated as a clinical prosthesis.
 
 \section{Conclusions}
 The reconstruction provides a reproducible path from audited motor-imagery trials through a decoder and independently supervised simulation. The 16-joint surrogate has eleven modeled independent coordinates. Conditional advantages from shared control arose when task references were available, and the learned policies did not outperform reference-only control. Determining how many functional degrees of freedom a user can reliably command requires a prospective, closed-loop comparison with predeclared performance and false-activation criteria.

@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[nphead] at (-.4,1.13) {Neural input};
+\node[npbox,text width=22mm] (in) at (.77,0.28) {EEG window\\$16\times250\times1$};
+\node[npbox,text width=22mm] (standard) at (3.18,0.28) {Train-only\\normalization};
+\draw[npedge] (in)--(standard);
+\node[nphead] at (4.6,1.87) {EEGNet};
+\node[npbox,text width=22mm] (ega) at (5.73,1.10) {Temporal\\$1\times32$, 8 filters};
+\node[npbox,text width=22mm] (egb) at (8.22,1.10) {Grouped spatial\\$16\times1$, 16 maps};
+\node[npbox,text width=25mm] (egc) at (10.82,1.10) {Separable filters\\pooling and dropout};
+\node[nphead] at (4.6,-.24) {Dilated temporal CNN};
+\node[npbox,text width=22mm] (tca) at (5.73,-1.03) {Spatial stem\\$16\times1$, 12 maps};
+\node[npbox,text width=22mm] (tcb) at (8.22,-1.03) {Temporal $1\times9$\\dilations 1, 4, 8};
+\node[npbox,text width=25mm] (tcc) at (10.82,-1.03) {Global mean\\and dropout};
+\node[npout,text width=16mm] (post) at (13.19,0.04) {Three-way\\softmax};
+\draw[npedge] (standard.east) -- ++(.22,0) |- (ega.west);
+\draw[npedge] (standard.east) -- ++(.22,0) |- (tca.west);
+\draw[npedge] (ega)--(egb);
+\draw[npedge] (egb)--(egc);
+\draw[npedge] (egc.east) -| (post.north);
+\draw[npedge] (tca)--(tcb);
+\draw[npedge] (tcb)--(tcc);
+\draw[npedge] (tcc.east) -| (post.south);
+\end{tikzpicture}

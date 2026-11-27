@@ -11,6 +11,7 @@ cfg = startup_neuroprosthesis();
 check_environment();
 run_simulation();
 workspace_probe();
+run_assembly_motion();
 ```
 
 The project was tested with CPU-only MATLAB R2025b. `run_simulation` exercises the supervisor, rebuilds both `.slx` models and regenerates the control benchmark. An offline reference run and a short Simscape import simulation are documented in [the evidence notes](docs/verification.md).
@@ -25,6 +26,8 @@ run_posterior_replay();
 export_bench_decoder();
 train_position_policy("TD3",48);
 train_position_policy("SAC",48);
+evaluate_common_holdout();
+evaluate_control_evidence();
 ```
 
 The classical and neural EEG stages read one recording at a time when assembling estimates or compact training arrays. Decoders train on CPU. Compact trained networks and policies are saved under `data/processed`. The deployed C++ bench decoder uses exported LDA coefficients. Live acquisition requires the BrainFlow MATLAB binding, a hardware-verified electrode map, and an acquisition bench. The project does not issue commands to physical actuators.
@@ -34,9 +37,9 @@ The classical and neural EEG stages read one recording at a time when assembling
 | Component | Location |
 | --- | --- |
 | Preprint and journal manuscript | [Publications](docs/publications/README.md) |
-| Source URDF and nominal joint parameters | [Robot description](hardware/urdf) |
+| URDF, registered Hanson meshes and nominal joint parameters | [Robot descriptions](hardware/urdf/README.md) |
 | Original bill of materials and CAD provenance | [BOM](hardware/bom) and [CAD](hardware/cad/README.md) |
-| Simulink controller and multibody import | [Simulink models](simulink) |
+| Simulink controller and 16-joint prescribed-motion assembly | [Simulink and Simscape models](simulink) |
 | Study design | [Architecture](docs/architecture.md) |
 | Results and scientific plots | [Evidence](results) and [Figures](figures) |
 | Native Raspberry Pi bench | [ARM64 tarball](deployment/raspberry_pi/dist/NeuroProsthesis-RaspberryPi-ARM64.tar.gz) and [deployment guide](deployment/raspberry_pi/README.md) |

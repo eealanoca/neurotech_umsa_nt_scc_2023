@@ -19,3 +19,7 @@ zig c++ -target aarch64-linux-musl -std=c++17 -O2 -static -s \
 ```
 
 The fixture test under emulation establishes ARM64 numerical parity. A real Raspberry Pi timing, power and acquisition test remains a separate measurement.
+
+## Process benchmark
+
+From a source checkout with the host executable built, run `./benchmark.sh 20` to measure the two offline executable entry points. An optional second argument supplies the absolute path to QEMU and additionally measures `build/neuroprosthesis-bench-arm64`. Each reported process time includes invocation overhead and each RSS measurement is for the process as measured by GNU time. The executable is exercised on the development machine. The process benchmark is separate from Raspberry Pi streaming and device measurements.

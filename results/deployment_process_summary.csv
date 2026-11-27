@@ -1,0 +1,5 @@
+Backend,Workload,Runs,MedianMs,P95Ms,MedianKiB,PeakKiB
+arm64-qemu,replay,20,21.2356,32.6765,7760,7764
+arm64-qemu,spectral,20,1067.17065,1078.1599,7760,7764
+host,replay,20,3.44885,3.7258,3968,3968
+host,spectral,20,39.40455,39.88695,4096,4224
