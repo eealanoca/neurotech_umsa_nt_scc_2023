@@ -1,22 +1,46 @@
 \begin{tikzpicture}[x=1cm,y=1cm,
-  lane/.style={font=\footnotesize\bfseries,anchor=west,text=npblue},
+  lane/.style={font=\small\bfseries,anchor=west,text=npblue,inner sep=0pt},
   point/.style={circle,fill=npblue,inner sep=1.65pt},
-  flow/.style={font=\footnotesize\bfseries,anchor=north,align=center,text=black},
-  link/.style={npedge,line width=.7pt}]
-% The horizontal rails identify separate methods and outputs. The only cross-rail path is replay.
-\foreach \y/\title in {0/{A\quad EEG evaluation},-1.6/{B\quad Simulink tracking and replay},-3.2/{C\quad Prescribed mechanics}}{
-  \node[lane] at (0,\y+.64){\title};
-  \draw[npslate!25] (0,\y+.36)--(15,\y+.36);
-  \foreach \x in {1.32,5.30,9.44,13.56} \node[point] at (\x,\y){};
-  \foreach \from/\to in {1.32/5.30,5.30/9.44,9.44/13.56}
-    \draw[link] (\from+.07,\y)--(\to-.075,\y);
+  stage/.style={font=\footnotesize\bfseries,anchor=north,align=center,
+    text width=3.24cm,inner sep=0pt},
+  detail/.style={stage,font=\footnotesize,text=npslate},
+  link/.style={npedge,line width=.65pt}]
+% Each lane reserves separate rows for its title, rail, stage and detail.
+\foreach \y/\title in {0/{A\quad EEG evaluation},-2.14/{B\quad Simulink tracking and replay},-4.28/{C\quad Prescribed mechanics}}{
+  \node[lane] at (0,\y+.69){\title};
+  \foreach \x in {1.62,5.66,9.70,13.73} \node[point] at (\x,\y){};
+  \foreach \from/\to in {1.62/5.66,5.66/9.70,9.70/13.73}
+    \draw[link] (\from+.10,\y)--(\to-.105,\y);
 }
-\foreach \x/\label in {1.32/{Audited EEG\\Subject partitions},5.30/{Model fitting\\Validation},9.44/{Held-out scores\\Window or trial},13.56/{Classification\\Trial and subject metrics}}
-  \node[flow] at (\x,-.09){\label};
-\foreach \x/\label in {1.32/{Assigned targets\\and disturbances},5.30/{Four tracking\\strategies},9.44/{Supervisor\\Request and interlocks},13.56/{Simulink servo\\Position and event logs}}
-  \node[flow] at (\x,-1.69){\label};
-\foreach \x/\label in {1.32/{Driver trajectory\\$\boldsymbol u(t)$},5.30/{URDF coupling\\$\boldsymbol q=B\boldsymbol u$},9.44/{Simscape\\Multibody},13.56/{Joint sensors\\Position and effort}}
-  \node[flow] at (\x,-3.29){\label};
-\draw[npedge,draw=nprust,line width=.8pt] (9.44,-.79)--(9.44,-1.51);
-\node[anchor=west,font=\footnotesize,text=nprust,fill=white,inner sep=1pt] at (9.61,-.99){Offline score replay};
+\draw[npslate!30] (0,.43)--(15.35,.43) (0,-3.85)--(15.35,-3.85);
+% Keep the title rule open where the offline replay joins the supervisor.
+\draw[npslate!30] (0,-1.71)--(9.47,-1.71) (9.93,-1.71)--(15.35,-1.71);
+
+\foreach \x/\title/\detail in {
+  1.62/{Audited EEG}/{Subject partitions},
+  5.66/{Model fitting}/{Validation},
+  9.70/{Held-out scores}/{Window or trial},
+  13.73/{Classification}/{Trial and subject metrics}}{
+  \node[stage] at (\x,-.18){\title};
+  \node[detail] at (\x,-.53){\detail};
+}
+\foreach \x/\title/\detail in {
+  1.62/{Assigned targets}/{Matched disturbances},
+  5.66/{Tracking strategies}/{Four strategies tested},
+  9.70/{Supervisor}/{Requests and interlocks},
+  13.73/{Simulink servo}/{Position and event logs}}{
+  \node[stage] at (\x,-2.32){\title};
+  \node[detail] at (\x,-2.67){\detail};
+}
+\foreach \x/\title/\detail in {
+  1.62/{Driver trajectory}/{\(\boldsymbol u(t)\)},
+  5.66/{URDF coupling}/{\(\boldsymbol q=B\boldsymbol u\)},
+  9.70/{Simscape Multibody}/{Prescribed motion},
+  13.73/{Joint sensors}/{Position and effort}}{
+  \node[stage] at (\x,-4.46){\title};
+  \node[detail] at (\x,-4.81){\detail};
+}
+\draw[npedge,draw=nprust,line width=.75pt] (9.70,-.94)--(9.70,-2.03);
+\node[anchor=west,font=\footnotesize,text=nprust,inner sep=0pt]
+  at (9.93,-1.18){Offline score replay};
 \end{tikzpicture}

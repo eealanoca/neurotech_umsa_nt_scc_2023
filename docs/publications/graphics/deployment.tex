@@ -1,31 +1,42 @@
 \begin{tikzpicture}[x=1cm,y=1cm,
-  head/.style={anchor=west,font=\small\rmfamily\bfseries,text=npblue,inner sep=0pt},
-  lane/.style={anchor=west,font=\footnotesize\bfseries,text=npslate,inner sep=0pt},
-  desc/.style={anchor=north west,align=left,font=\footnotesize\rmfamily,
-    text width=35mm,inner sep=0pt},
-  subtitle/.style={anchor=west,font=\scriptsize\rmfamily,text=npslate,inner sep=0pt}]
-% Horizontal bands mark independent invocation paths; the two rules separate
-% input, runtime and output. Only the within-lane links carry data.
-\fill[npblue!4] (0,1.72) rectangle (13.2,.25);
-\fill[npteal!5] (0,.16) rectangle (13.2,-1.37);
-\fill[nprust!5] (0,-1.46) rectangle (13.2,-3.01);
-\node[head] at (.14,1.99) {Input};
-\node[head] at (4.55,1.99) {Operation};
-\node[head] at (9.32,1.99) {Output};
-\foreach \y in {1.02,-.57,-2.18}{
-  \draw[npedge] (3.86,\y)--(4.38,\y);
-  \draw[npedge] (8.63,\y)--(9.15,\y);
+  header/.style={anchor=west,font=\footnotesize\bfseries,text=npblue,inner sep=0pt},
+  operation/.style={anchor=north west,font=\footnotesize\bfseries,
+    align=left,text width=3.28cm,inner sep=0pt},
+  recipe/.style={anchor=north west,font=\scriptsize\ttfamily,text=npslate,
+    align=left,inner sep=0pt},
+  value/.style={anchor=north west,font=\footnotesize,align=left,
+    inner sep=0pt}]
+% The columns specify the contract of each independent operation.
+\node[header] at (.36,.77){Execution};
+\node[header] at (4.04,.77){Input};
+\node[header] at (8.01,.77){Processing};
+\node[header] at (11.78,.77){Output};
+\draw[npslate!55,line width=.65pt] (0,.49)--(15.42,.49);
+
+\foreach \y/\tint in {.49/npblue,-1.03/npteal,-2.55/nprust}{
+  \fill[\tint!5] (0,\y) rectangle (15.42,\y-1.47);
+  \fill[\tint!85] (0,\y) rectangle (.085,\y-1.47);
 }
-\node[lane] at (.15,1.46) {A\quad Prepare on host};
-\node[desc] at (.15,1.13) {MATLAB coefficients,\\settings and fixtures};
-\node[desc] at (4.55,1.32) {Cross-compile C++17 for\\AArch64 and test fixtures};
-\node[desc] at (9.32,1.32) {Archive containing a static\\binary and reference data};
-\node[lane,text=npteal] at (.15,-.10) {B\quad Classify a recording};
-\node[desc] at (.15,-.44) {One complete EEG trial\\$500$ samples $\times$ $16$ channels};
-\node[desc] at (4.55,-.25) {Nine tapered windows\\$32$ log band powers\\Linear discriminants};
-\node[desc] at (9.32,-.25) {Three scores\\Left, right and rest};
-\node[lane,text=nprust] at (.15,-1.72) {C\quad Replay a frame stream};
-\node[desc] at (.15,-2.06) {Eleven target coordinates\\and eight control fields};
-\node[desc] at (4.55,-1.87) {State and eligibility update\\Rate-limited position request};
-\node[desc] at (9.32,-1.87) {One CSV row per frame\\Tick, mode, permission,\\eleven accepted coordinates};
+% Vertical rules show the file-interface boundaries between columns.
+\foreach \x in {3.76,7.72,11.49}{
+  \draw[npslate!32,line width=.45pt] (\x,.44)--(\x,-4.02);
+}
+\node[operation,text=npblue] at (.36,.18){A\enspace Build on host};
+\node[recipe] at (.36,-.31){zig c++\\package.sh};
+\node[value,text width=3.46cm] at (4.04,.18){MATLAB coefficients\\Settings and fixtures};
+\node[value,text width=3.25cm] at (8.01,.18){C++17 cross-build\\AArch64 fixture tests};
+\node[value,text width=3.36cm] at (11.78,.18){Archive with static binary and reference data};
+
+\node[operation,text=npteal!85!black] at (.36,-1.34){B\enspace Classify on Pi};
+\node[recipe] at (.36,-1.83){run.sh --classify\\trial.csv};
+\node[value,text width=3.46cm] at (4.04,-1.34){One EEG recording\\500 samples\\16 channels};
+\node[value,text width=3.25cm] at (8.01,-1.34){Nine tapered windows\\32 log band powers\\Linear discriminants};
+\node[value,text width=3.36cm] at (11.78,-1.34){Three scores\\Left, right and rest};
+
+\node[operation,text=nprust!90!black] at (.36,-2.86){C\enspace Replay on Pi};
+\node[recipe] at (.36,-3.35){run.sh frames.csv};
+\node[value,text width=3.46cm] at (4.04,-2.86){Prepared frames with eleven targets and eight control fields};
+\node[value,text width=3.25cm] at (8.01,-2.86){Supervisor state update and rate-limited request};
+\node[value,text width=3.36cm] at (11.78,-2.86){CSV per frame with tick, mode, permission and eleven requests};
+\draw[npslate!55,line width=.65pt] (0,-4.02)--(15.42,-4.02);
 \end{tikzpicture}

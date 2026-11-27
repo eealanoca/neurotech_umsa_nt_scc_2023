@@ -1,30 +1,56 @@
 \begin{tikzpicture}[x=1cm,y=1cm,
-  state/.style={circle,draw=npblue,line width=.65pt,fill=npblue!5,minimum size=5.4mm,
-      inner sep=0pt,font=\small\bfseries,text=npblue},
+  state/.style={circle,draw=npblue,line width=.65pt,fill=npblue!5,
+      minimum size=5.4mm,inner sep=0pt,font=\small\bfseries,text=npblue},
   latch/.style={state,draw=nprust,text=nprust,fill=nprust!7},
-  statetext/.style={font=\small\bfseries,anchor=north,align=center},
-  condition/.style={font=\footnotesize,align=center,text=npslate,fill=white,inner sep=2pt}]
-\node[state,label={[statetext]below:Initialize}] (init) at (.55,0){1};
-\node[state,label={[statetext]below:Calibrate}] (cal) at (3.13,0){2};
-\node[state,label={[statetext]below:Idle}] (idle) at (6.34,0){3};
-\node[state,draw=npteal,text=npteal,fill=npteal!8,label={[statetext]below:Operate}] (run) at (9.89,0){4};
-\node[state,label={[statetext]below:Degraded}] (degrade) at (13.72,0){5};
+  state name/.style={font=\small\bfseries,anchor=south,inner sep=0pt},
+  transition code/.style={font=\scriptsize\bfseries,text=npblue,inner sep=0pt},
+  condition/.style={font=\footnotesize,text=npslate,anchor=west,inner sep=0pt}]
+
+\foreach \x/\id/\key/\name in {.75/1/init/Initialize,4.0/2/cal/Calibrate,
+    7.25/3/idle/Idle,10.50/4/run/Operate,13.75/5/degrade/Degraded}{
+  \node[state] (\key) at (\x,0){\id};
+  \node[state name] at (\x,.43){\name};
+}
+
 \draw[npedge] (init)--(cal);
-\draw[npedge] (cal)--node[condition,above=1.8pt]{Four valid\\disarmed ticks}(idle);
-\draw[npedge] (idle)--node[condition,above=1.8pt]{Armed, trusted\\movement intent}(run);
-\draw[npedge] (run)--node[condition,above=1pt]{Armed and untrusted}(degrade);
-\draw[npedge,rounded corners=2pt] (run.east) -- (10.78,-.28) -- (10.78,-.78) --node[condition]{Disarm or trusted rest} (6.96,-.78)
-  --(6.96,-.38)--(idle.south east);
-\draw[npedge,rounded corners=2pt] (degrade.east)--(14.63,-.27)--(14.63,-1.44)--node[condition]{Trusted input or disarm returns to idle}(5.46,-1.44)
-  --(5.46,-.44)--(idle.south west);
-\draw[npedge,rounded corners=2pt,densely dashed] (idle.north east) -- (7.10,.77) --node[condition]{Armed and untrusted} (13.72,.77) --(degrade.north);
-\draw[npslate!27] (0,-1.93)--(15,-1.93);
-\node[anchor=west,font=\footnotesize\bfseries,text=nprust] at (0,-2.28){Fault precedence on every tick};
-\node[latch,label={[statetext]below:Emergency}] (stop) at (5.82,-2.54){7};
-\node[latch,label={[statetext]below:Sensor fault}] (fault) at (9.66,-2.54){6};
-\node[anchor=west,font=\footnotesize,text=npslate] at (10.65,-2.54){Normal transitions};
-\draw[npedge,draw=nprust] (stop)--node[condition,above=1pt]{evaluated before}(fault);
-\draw[npedge,draw=nprust] (fault)--(10.58,-2.54);
-\node[anchor=west,font=\footnotesize,text=npslate] at (0,-3.64)
+\draw[npedge] (cal)--(idle);
+\draw[npedge] (idle)--(run);
+\draw[npedge] (run)--(degrade);
+\node[transition code] at (5.62,.24){A};
+\node[transition code] at (8.88,.24){B};
+\node[transition code] at (12.12,.24){C};
+
+% Elevated bypass and two distinct return lanes leave the state names clear.
+\draw[npedge,rounded corners=2pt,densely dashed]
+  (idle.north east)--(7.95,.98)--(14.98,.98)--(14.98,.16)--(degrade.north east);
+\node[transition code] at (11.14,1.21){C};
+\draw[npedge,rounded corners=2pt]
+  (run.south)--(10.50,-.67)--(7.73,-.67)--(idle.south east);
+\node[transition code] at (9.18,-.45){D};
+\draw[npedge,rounded corners=2pt]
+  (degrade.south)--(13.75,-1.27)--(6.70,-1.27)--(6.70,-.56)--(idle.south west);
+\node[transition code] at (10.55,-1.04){E};
+
+% Conditions are kept off the connector lanes.
+\foreach \x/\y/\tag/\description in {
+    .10/-1.75/A/Four valid disarmed ticks,
+    .10/-2.15/B/Armed with trusted movement intent,
+    .10/-2.55/C/Armed with untrusted input,
+    7.79/-1.75/D/Disarm or trusted rest,
+    7.79/-2.15/E/Disarm or trusted input after degradation}{
+  \node[transition code] at (\x,\y){\tag};
+  \node[condition] at (\x+.29,\y){\description};
+}
+
+\draw[npslate!27] (0,-2.88)--(15,-2.88);
+\node[anchor=west,font=\footnotesize\bfseries,text=nprust,inner sep=0pt] at (0,-3.36){Fault precedence};
+\node[latch] (stop) at (4.08,-3.36){7};
+\node[latch] (fault) at (8.13,-3.36){6};
+\node[condition,text=black] at (4.48,-3.36){Emergency};
+\node[condition,text=black] at (8.53,-3.36){Sensor fault};
+\node[condition] (normal) at (11.45,-3.36){Normal transitions};
+\draw[npedge,draw=nprust] (6.34,-3.36)--(fault.west);
+\draw[npedge,draw=nprust] (10.23,-3.36)--(11.17,-3.36);
+\node[condition] at (0,-3.91)
   {Emergency and sensor-fault states latch until a disarmed reset with the fault cleared.};
 \end{tikzpicture}
