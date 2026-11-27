@@ -1,0 +1,84 @@
+Family,Component,Layer,Operator,Predecessors,OutputShape,Parameters
+eegnet,Classifier,eeg,ImageInputLayer,,16x250x1,0
+eegnet,Classifier,temporal,Convolution2DLayer,eeg,16x250x8,264
+eegnet,Classifier,bn_temporal,BatchNormalizationLayer,temporal,16x250x8,16
+eegnet,Classifier,spatial,GroupedConvolution2DLayer,bn_temporal,1x250x16,272
+eegnet,Classifier,bn_spatial,BatchNormalizationLayer,spatial,1x250x16,32
+eegnet,Classifier,elu_spatial,ELULayer,bn_spatial,1x250x16,0
+eegnet,Classifier,pool_spatial,AveragePooling2DLayer,elu_spatial,1x62x16,0
+eegnet,Classifier,drop_spatial,DropoutLayer,pool_spatial,1x62x16,0
+eegnet,Classifier,depthwise,GroupedConvolution2DLayer,drop_spatial,1x62x16,272
+eegnet,Classifier,pointwise,Convolution2DLayer,depthwise,1x62x16,272
+eegnet,Classifier,bn_separable,BatchNormalizationLayer,pointwise,1x62x16,32
+eegnet,Classifier,elu_separable,ELULayer,bn_separable,1x62x16,0
+eegnet,Classifier,pool_separable,AveragePooling2DLayer,elu_separable,1x7x16,0
+eegnet,Classifier,drop_separable,DropoutLayer,pool_separable,1x7x16,0
+eegnet,Classifier,linear,FullyConnectedLayer,drop_separable,1x1x3,339
+eegnet,Classifier,probability,SoftmaxLayer,linear,1x1x3,0
+tcn,Classifier,eeg,ImageInputLayer,,16x250x1,0
+tcn,Classifier,spatial,Convolution2DLayer,eeg,1x250x12,204
+tcn,Classifier,bn_spatial,BatchNormalizationLayer,spatial,1x250x12,24
+tcn,Classifier,relu_spatial,ReLULayer,bn_spatial,1x250x12,0
+tcn,Classifier,time_1,Convolution2DLayer,relu_spatial,1x250x12,1308
+tcn,Classifier,bn_1,BatchNormalizationLayer,time_1,1x250x12,24
+tcn,Classifier,relu_1,ReLULayer,bn_1,1x250x12,0
+tcn,Classifier,time_4,Convolution2DLayer,relu_1,1x250x12,1308
+tcn,Classifier,bn_4,BatchNormalizationLayer,time_4,1x250x12,24
+tcn,Classifier,relu_4,ReLULayer,bn_4,1x250x12,0
+tcn,Classifier,time_8,Convolution2DLayer,relu_4,1x250x12,1308
+tcn,Classifier,relu_8,ReLULayer,time_8,1x250x12,0
+tcn,Classifier,global_mean,GlobalAveragePooling2DLayer,relu_8,1x1x12,0
+tcn,Classifier,drop,DropoutLayer,global_mean,1x1x12,0
+tcn,Classifier,linear,FullyConnectedLayer,drop,1x1x3,39
+tcn,Classifier,probability,SoftmaxLayer,linear,1x1x3,0
+td3,Actor,input_1,FeatureInputLayer,,14,0
+td3,Actor,fc_1,FullyConnectedLayer,input_1,32,480
+td3,Actor,relu_body,ReLULayer,fc_1,32,0
+td3,Actor,fc_body,FullyConnectedLayer,relu_body,32,1056
+td3,Actor,body_output,ReLULayer,fc_body,32,0
+td3,Actor,output,FullyConnectedLayer,body_output,3,99
+td3,Actor,tanh,TanhLayer,output,3,0
+td3,Critic 1,concat,ConcatenationLayer,fc_1 + fc_2,64,0
+td3,Critic 1,relu_body,ReLULayer,concat,64,0
+td3,Critic 1,fc_body,FullyConnectedLayer,relu_body,32,2080
+td3,Critic 1,body_output,ReLULayer,fc_body,32,0
+td3,Critic 1,input_1,FeatureInputLayer,,14,0
+td3,Critic 1,fc_1,FullyConnectedLayer,input_1,32,480
+td3,Critic 1,input_2,FeatureInputLayer,,3,0
+td3,Critic 1,fc_2,FullyConnectedLayer,input_2,32,128
+td3,Critic 1,output,FullyConnectedLayer,body_output,1,33
+td3,Critic 2,concat,ConcatenationLayer,fc_1 + fc_2,64,0
+td3,Critic 2,relu_body,ReLULayer,concat,64,0
+td3,Critic 2,fc_body,FullyConnectedLayer,relu_body,32,2080
+td3,Critic 2,body_output,ReLULayer,fc_body,32,0
+td3,Critic 2,input_1,FeatureInputLayer,,14,0
+td3,Critic 2,fc_1,FullyConnectedLayer,input_1,32,480
+td3,Critic 2,input_2,FeatureInputLayer,,3,0
+td3,Critic 2,fc_2,FullyConnectedLayer,input_2,32,128
+td3,Critic 2,output,FullyConnectedLayer,body_output,1,33
+sac,Actor,input_1,FeatureInputLayer,,14,0
+sac,Actor,fc_1,FullyConnectedLayer,input_1,32,480
+sac,Actor,relu_body,ReLULayer,fc_1,32,0
+sac,Actor,fc_body,FullyConnectedLayer,relu_body,32,1056
+sac,Actor,body_output,ReLULayer,fc_body,32,0
+sac,Actor,fc_mean,FullyConnectedLayer,body_output,3,99
+sac,Actor,fc_std,FullyConnectedLayer,body_output,3,99
+sac,Actor,std,SoftplusLayer,fc_std,3,0
+sac,Critic 1,concat,ConcatenationLayer,fc_1 + fc_2,64,0
+sac,Critic 1,relu_body,ReLULayer,concat,64,0
+sac,Critic 1,fc_body,FullyConnectedLayer,relu_body,32,2080
+sac,Critic 1,body_output,ReLULayer,fc_body,32,0
+sac,Critic 1,input_1,FeatureInputLayer,,14,0
+sac,Critic 1,fc_1,FullyConnectedLayer,input_1,32,480
+sac,Critic 1,input_2,FeatureInputLayer,,3,0
+sac,Critic 1,fc_2,FullyConnectedLayer,input_2,32,128
+sac,Critic 1,output,FullyConnectedLayer,body_output,1,33
+sac,Critic 2,concat,ConcatenationLayer,fc_1 + fc_2,64,0
+sac,Critic 2,relu_body,ReLULayer,concat,64,0
+sac,Critic 2,fc_body,FullyConnectedLayer,relu_body,32,2080
+sac,Critic 2,body_output,ReLULayer,fc_body,32,0
+sac,Critic 2,input_1,FeatureInputLayer,,14,0
+sac,Critic 2,fc_1,FullyConnectedLayer,input_1,32,480
+sac,Critic 2,input_2,FeatureInputLayer,,3,0
+sac,Critic 2,fc_2,FullyConnectedLayer,input_2,32,128
+sac,Critic 2,output,FullyConnectedLayer,body_output,1,33

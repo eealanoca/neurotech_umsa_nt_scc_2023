@@ -16,18 +16,18 @@ fig = figure('Visible','off','Color','w','Position',[0 0 1080 400]);
 theme(fig,"light");
 publication_figure(fig);
 ax = axes(fig,'Position',[.025 .09 .47 .77]);
-projectPose(ax,robot,G*u(1,:)',links,loaded,palette,[],[39 22]);
+project_cad_pose(ax,robot,G*u(1,:)',links,loaded,palette,[],[39 22]);
 annotation(fig,'textbox',[.025 .87 .47 .09],'String','A  Neutral arm assembly', ...
     'EdgeColor','none','HorizontalAlignment','center','FontWeight','bold','FontSize',12);
 reach = find(t>=1.65,1);
 ax = axes(fig,'Position',[.52 .13 .21 .68]);
-projectPose(ax,robot,G*u(reach,:)',links(7:end),loaded(7:end),palette(7:end,:), ...
+project_cad_pose(ax,robot,G*u(reach,:)',links(7:end),loaded(7:end),palette(7:end,:), ...
     'palm',[50 37]);
 annotation(fig,'textbox',[.52 .87 .21 .09],'String','B  Open hand', ...
     'EdgeColor','none','HorizontalAlignment','center','FontWeight','bold','FontSize',12);
 holdIndex = find(t>=2.85,1);
 ax = axes(fig,'Position',[.76 .13 .21 .68]);
-projectPose(ax,robot,G*u(holdIndex,:)',links(7:end),loaded(7:end),palette(7:end,:), ...
+project_cad_pose(ax,robot,G*u(holdIndex,:)',links(7:end),loaded(7:end),palette(7:end,:), ...
     'palm',[50 37]);
 annotation(fig,'textbox',[.76 .87 .21 .09],'String','C  Closed hand', ...
     'EdgeColor','none','HorizontalAlignment','center','FontWeight','bold','FontSize',12);
@@ -73,44 +73,4 @@ camproj(ax,'orthographic');
 view(ax,[45 25]);
 camlight(ax,'headlight');
 camlight(ax,'right');
-end
-
-function projectPose(ax,robot,q,links,meshes,palette,reference,angles)
-% Orthographic projection keeps camera direction and panel framing independent.
-A = angles(1);
-E = angles(2);
-normal = [sind(A)*cosd(E) -cosd(A)*cosd(E) sind(E)];
-right = cross([0 0 1],normal);
-right = right/norm(right);
-up = cross(normal,right);
-camera = [right' up' normal'];
-local = eye(4);
-if ~isempty(reference)
-    local = inv(getTransform(robot,q,reference));
-end
-hold(ax,'on');
-bounds = [inf inf; -inf -inf];
-for i = 1:numel(links)
-    mesh = meshes{i};
-    if isempty(mesh), continue; end
-    frame = local*getTransform(robot,q,links(i));
-    original = mesh.Points*frame(1:3,1:3)'+frame(1:3,4)';
-    visible = original*camera;
-    faces = mesh.ConnectivityList;
-    rays1 = visible(faces(:,2),:)-visible(faces(:,1),:);
-    rays2 = visible(faces(:,3),:)-visible(faces(:,1),:);
-    surface = cross(rays1,rays2,2);
-    surface = surface./max(vecnorm(surface,2,2),eps);
-    direction = [-.38 .47 .79]';
-    lighting = 0.68+0.36*max(0,surface*direction);
-    tint = min(1,lighting.*palette(i,:));
-    patch(ax,'Vertices',visible,'Faces',faces,'FaceVertexCData',tint, ...
-        'FaceColor','flat','EdgeColor','none');
-    bounds(1,:) = min(bounds(1,:),min(visible(:,1:2),[],1));
-    bounds(2,:) = max(bounds(2,:),max(visible(:,1:2),[],1));
-end
-view(ax,2); axis(ax,'equal'); axis(ax,'off'); ax.SortMethod = 'depth';
-padding = 0.06*(bounds(2,:)-bounds(1,:));
-xlim(ax,bounds(:,1)'+[-1 1]*padding(1));
-ylim(ax,bounds(:,2)'+[-1 1]*padding(2));
 end

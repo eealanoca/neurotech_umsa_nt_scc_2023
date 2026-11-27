@@ -18,7 +18,29 @@ Audit with \texttt{run\_eeg('audit')}. Then run \texttt{run\_eeg('all')}.
 \item Run \texttt{train\_position\_policy('TD3',48)} for the reduced servo environment. Substitute \texttt{'SAC'} to reproduce the second policy. Run \texttt{run\_posterior\_replay} to drive the Simulink bench with held-out EEG probabilities.
 \item Run \texttt{export\_bench\_decoder}. Execute the native fixture check to compare scores and supervisor outputs against MATLAB. The fixture covers one synthetic EEG record and a short fault sequence.
 \item Run \texttt{evaluate\_decoder\_revision} and \texttt{evaluate\_eegmmidb} for the added spatial comparison and independent calibration experiment.
+\item Run \texttt{run\_milimb\_comparison("develop")} to train and select the three families. Run \texttt{run\_milimb\_comparison("test")} to score the frozen settings, regenerate the paired statistics and write the figure data. The waveform readout accepts one complete $500\times16$ trial. Run \texttt{run\_finalist\_replay} for the trial-end Simulink results.
 \end{enumerate}
+
+\section{Discrimination and probability scores}
+\begin{table}[!htbp]
+\centering\small
+\caption{Additional test metrics for the locked three-class comparison. Accuracy, log loss, Brier score and expected calibration error (ECE) use pooled trials. Confidence intervals for mean participant balanced accuracy use 4,000 participant resamples. The multiclass Brier score sums squared probability errors across classes.}
+\label{tab:fullfinalistmetrics}
+\pgfplotstabletypeset[
+  col sep=comma,columns={Method,PooledAccuracy,BALower,BAUpper,LogLoss,Brier,ECE},
+  display columns/0/.style={string type,column type=l,column name=Model},
+  display columns/1/.style={column name=Accuracy},
+  display columns/2/.style={column name=BA lower},
+  display columns/3/.style={column name=BA upper},
+  display columns/4/.style={column name=Log loss},
+  display columns/5/.style={column name=Brier},
+  display columns/6/.style={column name=ECE},
+  fixed,precision=3,fixed zerofill,
+  every head row/.style={before row=\toprule,after row=\midrule},
+  every last row/.style={after row=\bottomrule}
+]{../../results/milimb_finalist_comparison.csv}
+\end{table}
+The interval endpoints in Table~\ref{tab:fullfinalistmetrics} describe uncertainty in each model's score. The paired intervals in Table~\ref{tab:finalistcomparison} instead quantify changes relative to EEGNet within the same participants.
 
 \section{Additional diagnostic material}
 The exploded view locates the registered parts along the surrogate arm. The original CAD render shows the handedness and surface details retained in the reference, while the EEG panels report learning curves, subject scores and pooled spectra.
@@ -61,6 +83,8 @@ Policy & Seeds & Mean change [95\% interval] & Better seeds\\
 \end{tabular}
 \end{table}
 \FloatBarrier
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{2pt plus 1pt}
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
 \end{document}

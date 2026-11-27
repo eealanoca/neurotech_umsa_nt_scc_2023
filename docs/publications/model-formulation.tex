@@ -18,23 +18,28 @@ We retain two filters at each end of the spectrum. Each contributes the log norm
 
 For both feature families, $\boldsymbol z$ is standardized on the training set. If $\mu_k$ is the standardized class mean and $S$ is the unweighted mean of class covariances for a feature dimension $p$, shrinkage LDA uses
 \begin{align}
-  \widetilde S &=0.8S+\left(0.2\operatorname{tr}(S)/p+10^{-6}\right)I,\
+  \widetilde S &=0.8S+\left(0.2\operatorname{tr}(S)/p+10^{-6}\right)I,\\
   g_k(\boldsymbol z)&=\mu_k^{\mathsf T}\widetilde S^{-1}\boldsymbol z
     -\tfrac{1}{2}\mu_k^{\mathsf T}\widetilde S^{-1}\mu_k .
 \end{align}
 Class priors are equal. The common-holdout analysis converts the discriminants to probabilities using softmax, without additional calibration. The native benchmark returns the discriminants directly.
 
-In the neural classifiers, a temporal convolution at dilation $d$ computes
-\[
-  h_j[t]=b_j+\sum_c\sum_m W_{jcm}x_c[t-dm],
-\]
-with the indexing shifted by the network's same-padding convention. EEGNet applies a grouped spatial projection and separable temporal filtering. The temporal CNN projects across electrodes first, then applies three successive dilated stages. Its $1\times9$ kernels and dilations 1, 4 and 8 give a receptive field of $1+8(1+4+8)=105$ samples before global pooling. Figure~\ref{fig:decoderarchitectures} shows the effective block structures with the softmax operating on three logits. For a held-out trial, $\overline{\boldsymbol p}=K^{-1}\sum_i\boldsymbol p_i$ is used for classification metrics. The control replay instead uses each $\boldsymbol p_i$ at its window completion time.
+For the neural models, each window is demeaned by electrode, then scaled with channel means and standard deviations estimated on training windows. Figure~\ref{fig:decoderarchitectures} follows one $16\times250$ input through both classifiers. In EEGNet each of eight temporal filters feeds two independent spatial filters spanning all electrodes. Average pooling with width and stride 4 reduces 250 samples to 62. A depthwise length-16 filter acts separately on each of the resulting 16 maps. A pointwise convolution mixes the maps, and pooling with width and stride 8 leaves seven temporal positions. Flattening gives 112 inputs to the three-class head.
 
 \begin{figure}[tbp]
 \centering\resizebox{.98\linewidth}{!}{\input{graphics/decoders}}
-\caption{Architectures of the two trained neural decoders. The tensor is ordered as electrodes, samples and input maps. Each branch has its own affine projection to three logits followed by softmax.}
+\caption{Window-level EEG classifiers. Each box lists the operation and its output as electrodes by time points by feature maps. BN denotes batch normalization. The two networks use independent affine class heads. Dropout probabilities refer to training.}
 \label{fig:decoderarchitectures}
 \end{figure}
+
+The temporal CNN starts with 12 electrode projections. A one-dimensional convolution at dilation $d$ linearly combines samples at offsets $dm$. For width nine, its support grows by $8d$ samples per layer. The three successive dilations give a pre-pooling receptive field of $1+8(1+4+8)=105$ samples (0.84\,s). Same padding preserves 250 positions, which global average pooling reduces to 12 features. EEGNet has 1,499 trainable scalars, including 339 in the class head. The temporal CNN has 4,239, including 39 in its head. These counts include convolution and affine biases and batch-normalization scales and offsets.
+
+For logits $\ell_{ik}$ of completed window $i$, the probability for class $k$ and the trial decision are
+\begin{equation}
+ p_{ik}=\frac{\exp(\ell_{ik})}{\sum_{j=1}^3\exp(\ell_{ij})},\qquad
+ \widehat k=\arg\max_k\frac{1}{3}\sum_{i=1}^3 p_{ik}.
+\end{equation}
+A four-second recording yields three overlapping windows ending at 2, 3 and 4\,s. The reported neural classification uses their mean. The replay controller receives individual probability vectors at those completion times.
 
 \subsection{Kinematics, dynamics and driver effort}
 With each fixed frame transform $T_i^0$ and joint twist $\widehat\xi_i$, a serial branch has pose $T(q)=\prod_i T_i^0\exp(\widehat\xi_i q_i)$. The driver Jacobian is $J_u=J_qB$ because $\dot{\boldsymbol q}=B\dot{\boldsymbol u}$. The nominal force balance in joint coordinates is
@@ -62,7 +67,7 @@ For reinforcement learning, the observation is $(\boldsymbol x,\dot{\boldsymbol 
      -0.03\lVert\boldsymbol r_k-\boldsymbol r_{k-1}\rVert_2^2
      -0.8\,\mathbb{1}_{\mathcal O}(\boldsymbol x_k),
 \end{equation}
-where $\mathcal O$ is the synthetic obstacle in the reduced three-coordinate environment. TD3 learns two critics with a clipped target and a delayed deterministic actor update \cite{fujimoto2018}. SAC uses two critics and a maximum-entropy actor \cite{haarnoja2018}. Each evaluated policy is compared with the same reference, disturbance draws and position limits. Figure~\ref{fig:supervisordiagram} describes the separate seven-state Simulink supervisor; the training environment uses a simpler cue, confidence and quality gate.
+where $\mathcal O$ is the synthetic obstacle in the reduced three-coordinate environment. TD3 learns two critics with a clipped target and a delayed deterministic actor update \cite{fujimoto2018}. SAC uses two critics and a maximum-entropy actor \cite{haarnoja2018}. Figure~\ref{fig:policy} gives the trained actor and critic dimensions. The TD3 actor contains 1,635 trainable scalars. The SAC actor uses separate affine outputs for mean and scale, giving 1,734 scalars. Each critic contains 2,721 and maps a state--action pair to a scalar return estimate. Training uses minibatches of 32 from a replay buffer capped at 10,000 transitions. Both policies were evaluated on the same reference, disturbance draws and position limits. The reduced policy environment gates commands on the winning cue, confidence and signal quality. The full seven-state supervisor is evaluated separately (Fig.~\ref{fig:supervisordiagram}).
 
 \begin{figure}[tbp]
 \centering\resizebox{.96\linewidth}{!}{\input{graphics/supervisor}}
@@ -73,7 +78,7 @@ where $\mathcal O$ is the synthetic obstacle in the reduced three-coordinate env
 
 \begin{figure}[tbp]
 \centering\resizebox{.96\linewidth}{!}{\input{graphics/policy}}
-\caption{Residual-policy training loop for the reduced environment. Replay and critic updates are used during training. The reference-only baseline sets the actor residual to zero.}
+\caption{Residual policies for the three-coordinate simulation. Each actor has its own two-layer trunk. The SAC scale head applies softplus to maintain a positive standard deviation. Both methods fit two critics of the form shown using transitions sampled from experience replay. The simulator clips the reference-plus-residual request to $[-1,1]^3$.}
 \label{fig:policy}
 \end{figure}
 

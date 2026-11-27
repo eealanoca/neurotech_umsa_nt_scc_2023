@@ -49,3 +49,9 @@ The classical and neural EEG stages read one recording at a time when assembling
 | Operation, capabilities and external inputs | [Manual](docs/operation.md), [verification](docs/verification.md) and [sources](docs/sources.md) |
 
 Contact [NeuroTech UMSA](https://github.com/neurotech-umsa) at [neurotech.umsa@gmail.com](mailto:neurotech.umsa@gmail.com). Original datasets, CAD working copies and generated training caches are excluded from Git. See [source attribution](licenses/ATTRIBUTION.md) before redistributing third-party materials.
+
+### Three-class MILimbEEG comparison
+
+Run `run_milimb_comparison("develop")` after the initial MILimbEEG audit and EEGNet fit. This trains the temporal, kernel and shallow convolutional families on CPU, evaluates the prespecified imagery validation subjects and writes the selected configurations. Run `run_milimb_comparison("test")` to check the lock and generate all three test results, the participant-paired comparison, confusion counts and LaTeX tables. The large kernel fit is cached locally in `.work`. The published [model comparison](results/milimb_finalist_comparison.csv) uses the original 11 test participants. The [movement keyframes](results/movement_keyframes.csv) correspond to the existing Simscape sensor traces.
+
+For offline inference in MATLAB, `predict_milimb_waveform(raw)` accepts a complete 500-by-16 matrix in microvolts, ordered as in `project_config().channels`, and returns probabilities for left imagery, right imagery and rest. The compact readout is reproducible with `export_milimb_waveform()`.

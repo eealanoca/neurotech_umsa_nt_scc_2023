@@ -3,6 +3,8 @@ data/raw/*
 data/external/*
 data/processed/*
 !data/processed/eegnet_mi.mat
+!data/processed/milimb_waveform_lda.mat
+!data/processed/milimb_shallow_locked.mat
 !data/processed/tcn_mi.mat
 !data/processed/td3_policy.mat
 !data/processed/sac_policy.mat

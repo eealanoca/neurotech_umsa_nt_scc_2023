@@ -1,5 +1,5 @@
-• Four EEG decoders are compared on the same subject holdout.
+• Waveform LDA reached 38.9% balanced accuracy versus 37.4% for EEGNet.
 • A 16-joint CAD-derived assembly runs prescribed motion in Simscape.
-• At 0.70 confidence, the supervisor abstains on all 435 EEG trials.
+• The original EEGNet window replay abstained on all 435 trials.
 • Shared control lowers tracking error in matched simulated scenarios.
 • ARM64 fixtures agree numerically with MATLAB under emulation.

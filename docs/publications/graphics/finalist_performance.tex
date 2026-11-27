@@ -1,0 +1,59 @@
+\begin{tikzpicture}
+% ColorBrewer Blues, indexed by true within-row share over the full 0--100% domain.
+\definecolor{cellblue0}{HTML}{F7FBFF}
+\definecolor{cellblue1}{HTML}{DEEBF7}
+\definecolor{cellblue2}{HTML}{C6DBEF}
+\definecolor{cellblue3}{HTML}{9ECAE1}
+\definecolor{cellblue4}{HTML}{6BAED6}
+\definecolor{cellblue5}{HTML}{4292C6}
+\definecolor{cellblue6}{HTML}{2171B5}
+\definecolor{cellblue7}{HTML}{08519C}
+\definecolor{cellblue8}{HTML}{08306B}
+\begin{scope}[x=1cm,y=-.96cm]
+\node[nphead] at (-.55,-1.15) {A\quad Trial classifications};
+\pgfplotstableread[col sep=comma]{../../results/milimb_finalist_confusion_plot.csv}\cmdata
+\foreach \i in {0,...,8}{
+  \pgfplotstablegetelem{\i}{Row}\of{\cmdata}\let\r\pgfplotsretval
+  \pgfplotstablegetelem{\i}{Col}\of{\cmdata}\let\c\pgfplotsretval
+  \pgfplotstablegetelem{\i}{Count}\of{\cmdata}\let\cnt\pgfplotsretval
+  \pgfplotstablegetelem{\i}{Share}\of{\cmdata}\let\pct\pgfplotsretval
+  \pgfmathsetmacro{\ink}{\pct>57?1:0}
+  \ifdim\ink pt>0pt\def\fg{white}\else\def\fg{black}\fi
+  \pgfmathtruncatemacro{\lo}{min(7,floor(\pct/12.5))}
+  \pgfmathtruncatemacro{\hi}{\lo+1}
+  \pgfmathsetmacro{\mix}{100*(\pct/12.5-\lo)}
+  \filldraw[fill=cellblue\hi!\mix!cellblue\lo,draw=npslate!38,thin] (\c-.5,\r-.5) rectangle (\c+.5,\r+.5);
+  \node[font=\small\bfseries,text=\fg] at (\c,\r-.15){\pgfmathprintnumber[precision=0]{\pct}\%};
+  \node[font=\scriptsize,text=\fg] at (\c,\r+.20){$n=\cnt$};
+}
+\foreach \k/\n in {1/Left,2/Right,3/Rest}{
+  \node[font=\small,anchor=east] at (.43,\k){\n};
+  \node[font=\small] at (\k,.24){\n};
+}
+\node[font=\small] at (2,-.25){Predicted cue};
+\node[font=\small,rotate=90] at (-1.22,2){Recorded cue};
+\end{scope}
+\pgfplotstableread[col sep=comma]{../../results/milimb_finalist_pair_plot.csv}\paired
+\begin{scope}[xshift=5.45cm]
+\node[nphead] at (-.1,.99) {B\quad Participant-level comparison};
+\begin{axis}[npchart,at={(0,-3.40cm)},anchor=south west,scale only axis,
+  width=6.7cm,height=3.40cm,ymin=.10,ymax=.70,xmin=.5,xmax=11.5,
+  ylabel={Balanced accuracy},xlabel={Participant},xtick={1,...,11},
+  xticklabels from table={\paired}{Subject},
+  tick label style={font=\scriptsize},xticklabel style={/pgf/number format/fixed},
+  ytick={.1,.2,.3,.4,.5,.6,.7},scaled y ticks=false,yticklabel style={/pgf/number format/fixed},xmajorgrids=false,
+  legend style={at={(.5,1.04)},anchor=south,draw=none,font=\footnotesize,legend columns=2}]
+\foreach \i in {0,...,10}{
+ \pgfplotstablegetelem{\i}{EEGNet}\of{\paired}\let\a\pgfplotsretval
+ \pgfplotstablegetelem{\i}{Primary}\of{\paired}\let\b\pgfplotsretval
+ \edef\segment{\noexpand\draw[npslate!58,line width=.65pt] (axis cs:\the\numexpr\i+1\relax,\a)--(axis cs:\the\numexpr\i+1\relax,\b);}\segment
+}
+\addplot[only marks,npblue,mark=o,mark options={fill=white},mark size=2.35pt]
+ table[x expr=\coordindex+1,y=EEGNet]{\paired};
+\addlegendentry{EEGNet}
+\addplot[only marks,nprust,mark=triangle*,mark size=2.5pt]
+ table[x expr=\coordindex+1,y=Primary]{\paired};
+\addlegendentry{Waveform LDA}
+\end{axis}
+\end{scope}
+\end{tikzpicture}

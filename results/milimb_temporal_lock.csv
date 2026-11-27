@@ -1,0 +1,2 @@
+Features,Domain,Shrinkage,WaveformWeight,ValidationSubjectBA,ValidationMacroAUROC,ValidationLogLoss
+Signed bin means,Imagery + execution,0.25,1,0.460596764436118,0.58796115887383,1.26478331862276

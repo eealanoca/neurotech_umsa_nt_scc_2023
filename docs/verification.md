@@ -35,3 +35,11 @@ c++ -std=c++17 -O2 -I .work/coder_supervisor -I "$MATLAB_ROOT/extern/include" \
 - The registered CAD variant represents 26 source STL parts with 23,800 triangles. The five-second Simscape prescribed motion preserved the nominal coupling and produced joint position, force and torque traces. The mechanics model uses nominal inertias and retains the primitive collision envelopes.
 - Matched tracking intervals and policy intervals resample scenario pairs. The replay analysis distinguishes correct, opposite and protocol-rest commands at four thresholds.
 - The deployment process benchmark measures launched offline workloads on x86-64 and ARM64 QEMU. Each observed workload has 20 measured executions after a warm-up. Values include process overhead and, for ARM64, emulator overhead.
+
+## Development-locked three-class comparison
+
+Three CPU-only families used the same 34 training, 11 validation and 11 test participants. The waveform comparison included an auxiliary execution-protocol training condition. All models were selected on imagery-protocol validation trials. The primary family and the SHA-256 of each selected settings file are recorded in `results/milimb_comparison_lock.csv`. The 435 test recordings had previously been used to evaluate EEGNet. There were 55 left-hand cues, 54 right-hand cues and 326 rest cues.
+
+The selected waveform LDA scored 0.389 mean subject balanced accuracy versus 0.374 for EEGNet. The paired 95% participant-bootstrap interval for the difference was −8.9 to +11.7 percentage points. An independent pass through the exported MATLAB readout reproduced all 435 saved probability vectors within 1e-12. The other family winners scored 0.300 (kernel ridge) and 0.339 (shallow log-power CNN). The model comparison CSV also contains pooled accuracy, macro F1, ROC area, Brier score, log loss and expected calibration error.
+
+The trial-end Simulink replay used a fresh armed decision at 4 s in each of 435 cold starts. At confidence 0.70 it gave 14 correct and six opposite-pose requests across 109 hand cues, and 70 requests across 326 rest cues. The model asserted that no earlier tick moved the request and that every authorization produced the expected 0.09 increment. Event-level results are in `results/milimb_finalist_replay_events.csv`.

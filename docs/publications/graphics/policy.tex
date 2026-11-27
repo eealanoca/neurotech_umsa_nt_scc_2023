@@ -1,17 +1,28 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[npbox,text width=24mm] (obs) at (.75,0) {14-component\\observation};
-\node[npbox,text width=24mm] (actor) at (3.62,0) {TD3 or SAC\\residual actor};
-\node[npgate,text width=24mm] (gate) at (6.60,0) {Bounded request\\and intent gate};
-\node[npout,text width=24mm] (plant) at (9.57,0) {Three-coordinate\\delayed servo};
-\node[npout,text width=22mm] (step) at (12.38,0) {Reward and\\next observation};
-\draw[npedge] (obs)--(actor);
-\draw[npedge] (actor)--(gate);
-\draw[npedge] (gate)--(plant);
-\draw[npedge] (plant)--(step);
-\node[npbox,text width=24mm] (critic) at (3.62,-1.61) {Two critics;\\actor update};
-\node[npbox,text width=24mm] (memory) at (8.55,-1.61) {Experience replay\\Batch of 32};
-\draw[npedge,rounded corners=2pt] (step.south) |- (memory.east);
-\draw[npedge] (memory)--(critic);
-\draw[npedge] (critic)--(actor);
-\draw[npedge,rounded corners=3pt] (step.north) -- ++(0,.54) -| (obs.north);
+\begin{tikzpicture}[x=1cm,y=1cm,
+  block/.style={npbox,text width=26mm,minimum height=11mm},
+  port/.style={block,draw=npteal,fill=npteal!5},
+  section/.style={font=\small\bfseries\rmfamily,text=npblue,anchor=west,inner sep=0pt}]
+\node[section] at (0,0) {A\quad Residual actor};
+\draw[npblue!38] (0,-.22)--(14.6,-.22);
+\node[block] (obs) at (1.45,-1.54) {Observation\\$s\in\mathbb{R}^{14}$};
+\node[block] (trunk) at (4.79,-1.54) {Affine $14\to32\to32$\\ReLU after each};
+\node[block,text width=31mm] (td) at (8.51,-.90) {TD3\quad affine $32\to3$\\$\tanh$ residual};
+\node[block,text width=31mm] (sac) at (8.51,-2.24) {SAC\quad two $32\to3$ heads\\mean and softplus scale};
+\node[port,text width=32mm] (action) at (12.76,-1.54) {Bounded action $a$\\request $g_{\rm ref}+0.35a$};
+\draw[npedge] (obs)--(trunk);
+\draw[npedge,rounded corners=1.5pt] (trunk.east)--(6.53,-1.54)|-(td.west);
+\draw[npedge,rounded corners=1.5pt] (trunk.east)--(6.53,-1.54)|-(sac.west);
+\draw[npedge,rounded corners=1.5pt] (td.east)--(10.60,-.90)|-([yshift=1.3mm]action.west);
+\draw[npedge,rounded corners=1.5pt] (sac.east)--(10.60,-2.24)|-([yshift=-1.3mm]action.west);
+\node[section] at (0,-3.40) {B\quad Each of two independent critics};
+\draw[npblue!38] (0,-3.62)--(14.6,-3.62);
+\node[block] (state) at (1.45,-4.33) {Observation\\affine $14\to32$};
+\node[block] (act) at (1.45,-5.60) {Action\\affine $3\to32$};
+\node[block] (join) at (4.91,-4.96) {Concatenate\\64 features, ReLU};
+\node[block] (hidden) at (8.51,-4.96) {Affine $64\to32$\\ReLU};
+\node[port,text width=32mm] (q) at (12.76,-4.96) {Affine $32\to1$\\$Q_i(s,a)$};
+\draw[npedge,rounded corners=1.5pt] (state.east)--(3.18,-4.33)|-([yshift=1.3mm]join.west);
+\draw[npedge,rounded corners=1.5pt] (act.east)--(3.18,-5.60)|-([yshift=-1.3mm]join.west);
+\draw[npedge] (join)--(hidden);
+\draw[npedge] (hidden)--(q);
 \end{tikzpicture}

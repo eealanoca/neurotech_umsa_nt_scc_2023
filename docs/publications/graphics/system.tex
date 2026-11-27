@@ -1,30 +1,31 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[nphead] at (-.55,1.18) {EEG evaluation and replay};
-\node[npbox,text width=24mm] (archive) at (0.75,0.38) {MILimbEEG\\16 channels};
-\node[npbox,text width=24mm] (audit) at (3.58,0.38) {Audit and\\subject split};
-\node[npbox,text width=24mm] (fit) at (6.40,0.38) {Training and\\validation};
-\node[npbox,text width=24mm] (eeg) at (9.24,0.38) {Held-out cue\\probabilities};
-\node[npout,text width=24mm] (score) at (12.10,0.38) {Trial metrics\\and matrices};
-\draw[npedge] (archive)--(audit);
-\draw[npedge] (audit)--(fit);
+\begin{tikzpicture}[x=1cm,y=1cm,
+  unit/.style={npbox,text width=29mm,minimum height=10mm},
+  result/.style={unit,draw=npteal,fill=npteal!5},
+  phase/.style={font=\small\bfseries\rmfamily,text=npblue,anchor=west,inner sep=0pt}]
+\node[phase] at (0,.94) {A\quad EEG evaluation};
+\node[unit] (archive) at (1.56,0) {Audited recordings\\subject partitions};
+\node[unit] (fit) at (5.28,0) {Model fitting\\and validation};
+\node[unit] (eeg) at (9.0,0) {Held-out EEG\\predictions};
+\node[result] (score) at (12.72,0) {Trial and\\subject metrics};
+\draw[npedge] (archive)--(fit);
 \draw[npedge] (fit)--(eeg);
 \draw[npedge] (eeg)--(score);
-\node[nphead] at (-.55,-.45) {Supervised simulation};
-\node[npbox,text width=24mm] (planner) at (.75,-1.35) {Assigned target\\or cue map};
-\node[npbox,text width=24mm] (ctrl) at (3.58,-1.35) {Four control\\strategies};
-\node[npgate,text width=24mm] (sup) at (6.40,-1.35) {Confidence, age\\and interlocks};
-\node[npout,text width=24mm] (plant) at (9.24,-1.35) {Discrete servo\\in Simulink};
-\node[npout,text width=24mm] (log) at (12.10,-1.35) {Request, mode\\and response};
+\node[phase] at (0,-1.32) {B\quad Supervised simulation};
+\node[unit,text width=42mm] (map) at (9.0,-1.45) {EEGNet windows or\\trial-end waveform score};
+\draw[npedge] (eeg)--(map);
+\node[unit] (planner) at (1.56,-3.0) {Assigned targets\\and disturbances};
+\node[unit] (ctrl) at (5.28,-3.0) {Four tracking\\strategies};
+\node[unit,draw=nprust,fill=nprust!6] (sup) at (9.0,-3.0) {Request, confidence\\and interlocks};
+\node[result] (plant) at (12.72,-3.0) {Simulink servo\\and event log};
 \draw[npedge] (planner)--(ctrl);
 \draw[npedge] (ctrl)--(sup);
+\draw[npedge] (map)--(sup);
 \draw[npedge] (sup)--(plant);
-\draw[npedge] (plant)--(log);
-\draw[npedge] (eeg.south) -- ++(0,-.38) -| (sup.north);
-\node[npbox,text width=27mm] (driver) at (3.58,-2.87) {Driver trajectory $\boldsymbol u(t)$};
-\node[npbox,text width=26mm] (urdf) at (6.40,-2.87) {URDF coupling\\$\boldsymbol q=B\boldsymbol u$};
-\node[npout,text width=24mm] (sm) at (9.24,-2.87) {Simscape\\Multibody};
-\node[npout,text width=24mm] (sense) at (12.10,-2.87) {Joint position\\and effort};
-\node[nplabel,anchor=east,text width=25mm] at (2.04,-2.87) {Separate prescribed-motion test};
+\node[phase] at (0,-4.04) {C\quad Prescribed-motion experiment};
+\node[unit] (driver) at (1.56,-4.94) {Driver trajectory\\$\boldsymbol u(t)$};
+\node[unit] (urdf) at (5.28,-4.94) {URDF coupling\\$\boldsymbol q=B\boldsymbol u$};
+\node[result] (sm) at (9.0,-4.94) {Simscape\\Multibody};
+\node[result] (sense) at (12.72,-4.94) {Joint position\\and effort};
 \draw[npedge] (driver)--(urdf);
 \draw[npedge] (urdf)--(sm);
 \draw[npedge] (sm)--(sense);

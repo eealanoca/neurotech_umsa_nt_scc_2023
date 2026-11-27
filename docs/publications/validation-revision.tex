@@ -1,7 +1,7 @@
 \subsection{Spatial-model revision on MILimbEEG}
 We compared 24 candidates using development data: two montages, four feature families and three shrinkage settings. The feature families were band power, FBCSP, covariance tangent coordinates, and concatenated tangent coordinates and band power. The reduced montage retained FC1, FC2, Cz, CP5, C3, CP1, CP2, C4 and CP6. The five spectral bands covered 7--45\,Hz. The tangent transform followed the covariance-space approach of Barachant et al. \cite{barachant2012}. Each band matrix was divided by its trace and shrunk by 0.16 toward $I/C$ for $C$ channels. The reference was the log-Euclidean mean of the training matrices. A matrix $S$ was mapped as $\log(G^{-1/2}SG^{-1/2})$ and vectorized with off-diagonal entries weighted by $\sqrt{2}$.
 
-Validation subject balanced accuracy selected the model, with macro ROC area and log loss used to break ties. Temperature was fit on validation by class-balanced cross-entropy. Selection favored the full montage, concatenated tangent and band-power features, and 0.85 LDA shrinkage. This model reached \SpatialValidationBA{} on validation and \SpatialHoldoutBA{} on the 11-subject holdout. Its paired balanced-accuracy change against the stored EEGNet was \SpatialDelta{} (95\% subject-bootstrap interval [\SpatialDeltaLow{}, \SpatialDeltaHigh{}]). Table~\ref{tab:revision} gives the test scores. The spatial revision did not improve cue discrimination, and the evidence for deployment remains the original EEGNet replay.
+Validation subject balanced accuracy selected the model, with macro ROC area and log loss used to break ties. Temperature was fit on validation by class-balanced cross-entropy. Selection favored the full montage, concatenated tangent and band-power features, and 0.85 LDA shrinkage. This model reached \SpatialValidationBA{} on validation and \SpatialHoldoutBA{} on the 11-subject holdout. Its paired balanced-accuracy change against the stored EEGNet was \SpatialDelta{} (95\% subject-bootstrap interval [\SpatialDeltaLow{}, \SpatialDeltaHigh{}]). Table~\ref{tab:revision} gives the test scores. The spatial revision did not improve cue discrimination, and its trial-level predictions were excluded from control replay.
 
 \begin{table}[tbp]
 \centering\small
@@ -15,6 +15,8 @@ Method & {Bal. acc.} & {Macro $F_1$} & {Macro ROC} & {Log loss} & {ECE}\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\input{finalist-experiment}
 
 \subsection{Independent benchmark with labeled calibration runs}
 We tested the classifiers separately on imagined left- versus right-fist movement in PhysioNet EEGMMIDB \cite{eegmmidb,bci2000}. The protocol used runs 04, 08 and 12 and every third subject identifier starting at S001. Two of the 37 selected subjects had recordings incompatible with the 160-Hz sensorimotor montage check. The resulting cohort contained \ExternalSubjects{} subjects. For each cue, we kept the 0.5--3.5\,s post-onset segment, applied a common average over 15 sensorimotor electrodes, and integrated spectra from 1.5-s windows with a 0.5-s hop. Four bands covered 8--30\,Hz. Rest was excluded from this binary benchmark.

@@ -44,6 +44,7 @@ publication_figure(f);
 exportgraphics(f,fullfile(cfg.root,'figures','assembly_motion.pdf'),'ContentType','vector');
 close(f);
 render_cad_assembly(u,t,cfg);
+render_movement_sequence();
 end
 
 function reaches(ax,phases)

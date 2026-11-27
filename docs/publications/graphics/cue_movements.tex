@@ -1,0 +1,48 @@
+% The two glyphs show the dorsal aspect. Positive x points toward the left thumb.
+\begin{tikzpicture}[x=.97cm,y=.97cm,line join=round,line cap=round,
+  openhand/.pic={
+    \path[draw=npslate!72,fill=npslate!6,line width=.65pt]
+      (-.39,-.79)--(-.41,-.43)
+      .. controls (-.48,-.26) and (-.55,-.12) .. (-.55,.04)
+      --(-.58,.58).. controls (-.59,.78) and (-.41,.78) .. (-.40,.60)
+      --(-.38,.37)--(-.38,.89).. controls (-.38,1.07) and (-.20,1.07) .. (-.19,.89)
+      --(-.18,.42)--(-.15,1.02).. controls (-.14,1.21) and (.06,1.19) .. (.06,1.01)
+      --(.05,.44)--(.12,.88).. controls (.15,1.05) and (.32,1.02) .. (.31,.84)
+      --(.24,.13)--(.46,.39).. controls (.59,.53) and (.75,.41) .. (.63,.24)
+      --(.37,-.16).. controls (.28,-.32) and (.17,-.37) .. (.16,-.53)
+      --(.17,-.79)--cycle;
+    \draw[npslate!48,line width=.5pt] (-.38,-.48) .. controls (-.18,-.54) and (.03,-.54) .. (.17,-.47);
+  },
+  closedhand/.pic={
+    \path[draw=npblue,fill=npblue!18,line width=.8pt]
+      (-.36,-.78)--(-.39,-.43)
+      .. controls (-.49,-.27) and (-.55,-.12) .. (-.54,.20)
+      .. controls (-.53,.41) and (-.39,.46) .. (-.30,.36)
+      .. controls (-.28,.56) and (-.09,.59) .. (-.02,.46)
+      .. controls (.04,.62) and (.21,.60) .. (.27,.44)
+      .. controls (.38,.54) and (.52,.42) .. (.52,.22)
+      --(.50,.04).. controls (.71,.09) and (.70,-.11) .. (.57,-.23)
+      --(.28,-.46)--(.23,-.78)--cycle;
+    \draw[npblue,line width=.65pt] (-.30,.36)--(-.29,.13) (-.02,.46)--(-.02,.14)
+      (.27,.44)--(.26,.15) (.50,.04).. controls (.37,.06) and (.24,.00) .. (.17,-.10);
+    \draw[npblue!65,line width=.5pt] (-.39,-.44).. controls (-.18,-.50) and (.10,-.52) .. (.28,-.46);
+  }]
+\foreach \x/\leftshape/\rightshape/\heading/\sub in {
+  0/closedhand/openhand/Left-hand imagery/CLH,
+  4.35/openhand/closedhand/Right-hand imagery/CRH,
+  8.7/openhand/openhand/Protocol rest/REST}{
+  \begin{scope}[shift={(\x,0)}]
+  \node[font=\small\bfseries,text=npblue] at (2.05,1.62) {\heading};
+  \node[font=\scriptsize,text=npslate] at (2.05,1.27) {\sub};
+  \begin{scope}[shift={(1.24,-.04)},scale=.86]\pic[transform shape] {\leftshape};\end{scope}
+  \begin{scope}[shift={(2.86,-.04)},xscale=-.86,yscale=.86]\pic[transform shape] {\rightshape};\end{scope}
+  \end{scope}
+}
+\draw[npslate!36] (4.13,-1.82)--(4.13,1.80) (8.49,-1.82)--(8.49,1.80);
+\node[font=\footnotesize] at (2.05,-1.12) {Imagine left-fist closure};
+\node[font=\footnotesize] at (6.40,-1.12) {Imagine right-fist closure};
+\node[font=\footnotesize] at (10.75,-1.12) {No closure cue};
+\node[font=\scriptsize,text=npslate] at (2.05,-1.52) {$r_{2:4}^{*}=(+0.27,-0.20,+0.20)$};
+\node[font=\scriptsize,text=npslate] at (6.40,-1.52) {$r_{2:4}^{*}=(-0.27,+0.20,-0.20)$};
+\node[font=\scriptsize,text=npslate] at (10.75,-1.52) {Hold previous request};
+\end{tikzpicture}

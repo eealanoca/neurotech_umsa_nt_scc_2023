@@ -1,0 +1,2 @@
+Features,Kernel,Penalty,Decision,EEGNetWeight,ValidationSubjectBA,ValidationMacroAUROC,ValidationBalancedLogLoss,TrainingTrials,ValidationTrials,TrainingSubjects,ValidationSubjects,FamilyCandidates,Temperature,EEGNetValidationBA
+Embedding,Gaussian,0.05,Direct,0,0.432310396867214,0.578419686735901,1.08967431394011,1219,398,34,11,48,5,0.341251097710907

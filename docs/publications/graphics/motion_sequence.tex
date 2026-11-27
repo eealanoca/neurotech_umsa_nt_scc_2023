@@ -1,0 +1,35 @@
+\begin{minipage}{.98\linewidth}
+\centering
+\pgfplotstableread[col sep=comma]{../../results/movement_keyframes.csv}\keyframes
+\begin{tikzpicture}[x=.01\linewidth,y=1cm]
+\node[anchor=north west,inner sep=0pt] (poses) at (0,0)
+  {\includegraphics[width=\linewidth]{movement_sequence.png}};
+\foreach \i/\phase in {0/Neutral,1/End of reach,2/Hold,3/Return,4/Settled}{
+  \pgfplotstablegetelem{\i}{Frame}\of{\keyframes}\let\letter\pgfplotsretval
+  \pgfplotstablegetelem{\i}{Time}\of{\keyframes}\let\stamp\pgfplotsretval
+  \node[text=npblue,font=\footnotesize\bfseries] at ({10+20*\i},.43) {\letter\enspace\phase};
+  \node[text=npslate,font=\scriptsize] at ({10+20*\i},.13) {\pgfmathprintnumber[fixed,precision=2,fixed zerofill]{\stamp}\,s};
+}
+\end{tikzpicture}\par
+\begin{tikzpicture}
+\begin{axis}[npchart,width=.97\linewidth,height=38mm,xmin=0,xmax=5,ymin=-1,ymax=57,
+  xlabel={Simulation time (s)},ylabel={Joint angle ($^{\circ}$)},
+  ytick={0,15,30,45},xtick={0,1,2,3,4,5},xmajorgrids=false,
+  label style={font=\footnotesize},tick label style={font=\scriptsize},
+  legend style={at={(.5,-.62)},anchor=north,legend columns=2,draw=none,font=\footnotesize},
+  tick align=outside,axis lines=left]
+\foreach \boundary in {.35,1.65,2.70,3.20,4.70}{
+  \edef\plotphase{\noexpand\draw[npslate!55,densely dotted] (axis cs:\boundary,0)--(axis cs:\boundary,53);}\plotphase
+}
+\foreach \loc/\name in {.175/Neutral,1/Reach,2.175/Close,2.95/Hold,3.95/Return,4.85/Settle}{
+  \edef\phaseword{\noexpand\node[font=\noexpand\scriptsize,text=npslate] at (axis cs:\loc,54) {\name};}\phaseword
+}
+\addplot[npblue,line width=1.0pt] table[x=Time,y expr=deg(\thisrow{pos_shoulder_yaw}),col sep=comma]
+  {../../results/assembly_motion_timeseries.csv};
+\addlegendentry{Shoulder yaw}
+\addplot[nprust,dashed,line width=1.0pt] table[x=Time,y expr=deg(\thisrow{pos_index_flex}),col sep=comma]
+  {../../results/assembly_motion_timeseries.csv};
+\addlegendentry{Index flexion}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
